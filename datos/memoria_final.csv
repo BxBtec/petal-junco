@@ -1,0 +1,16 @@
+perfil,momento,version,ruta,obras,mediana_mib,maximo_mib
+normal,antes,igual,neon,67,96.9,811.2
+normal,antes,igual,escalar,67,96.7,811.1
+normal,antes,igual,x86,67,100.4,815.3
+normal,antes,flac8,neon,67,2.3,2.4
+normal,antes,flac8,escalar,67,2.3,2.3
+normal,antes,flac8,x86,67,4.2,4.2
+normal,ahora,unico,neon,67,17.5,25.8
+normal,ahora,unico,escalar,67,17.4,25.6
+normal,ahora,unico,x86,67,21.3,28.3
+fuerte,antes,igual,neon,67,130.2,811.3
+fuerte,antes,igual,escalar,67,130.1,811.0
+fuerte,antes,igual,x86,67,133.7,817.2
+fuerte,ahora,unico,neon,67,22.2,46.8
+fuerte,ahora,unico,escalar,67,22.0,46.6
+fuerte,ahora,unico,x86,67,26.7,56.1
