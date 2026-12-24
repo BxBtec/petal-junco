@@ -186,9 +186,20 @@ También se puede abrir un `.petal`, saltar a cualquier punto y leer por partes 
 | [docs/](docs) | Explicación, mediciones, investigación y gráficos |
 | [datos/](datos) | Resultados del examen en CSV: bytes y tiempos por obra, y las 36 obras con su licencia |
 | [herramientas/](herramientas) | `graficos.py` rehace los gráficos y las tablas; `lector_referencia.py` es un lector independiente |
-| [pruebas/](pruebas) | Pruebas y huellas de referencia |
+| [pruebas/](pruebas) | Pruebas del códec, archivos dañados y huellas de referencia |
 
 `make graficos` rehace los gráficos desde `datos/` con Python 3, sin instalar nada.
+
+## Pruebas
+
+```sh
+make probar         # ida y vuelta, biblioteca, programa y archivos dañados
+make probar-app     # el reproductor, en silencio (abre la ventana)
+make probar-rutas   # sin SIMD y con cada nivel de x86; tarda unos cinco minutos
+make fuzz           # daño al azar durante SEGUNDOS=900
+```
+
+En una corrida de 16 minutos se leyeron 348.566 archivos dañados a propósito y ninguno rompió ni colgó a los lectores. En 104 de ellos el programa aceptó el archivo y la biblioteca lo rechazó; no pasó con ningún archivo escrito por Junco. Hay una configuración de integración continua para GitHub que todavía no se ejecutó allí.
 
 ## Límites
 

@@ -25,6 +25,7 @@ int junco_leer(junco_lector *l,uint32_t i,uint32_t n,void *pcm,char *error){
 int junco_leer_float(junco_lector *l,uint32_t i,uint32_t n,float *a,float *b,char *error){
     try{
         const uint32_t paso=l->f.paso();
+        onda::check(i<=l->f.pares() && n<=l->f.pares()-i,"Posición fuera de la pista"); // antes de reservar memoria
         l->pcm.resize(size_t(n)*paso);
         if(!l->f.leer(i,n,l->pcm.data()))return 0;
         const unsigned char* p=l->pcm.data();
@@ -53,7 +54,12 @@ int junco_etiquetar(const char *ruta,const junco_campo *c,size_t n,char *error){
             b.insert(b.end(),c[i].clave,c[i].clave+k);b.insert(b.end(),c[i].valor,c[i].valor+v);
         }
         const auto s=onda::cola::armar(b);
-        const std::string nuevo=std::string(ruta)+".nuevo";
+        // Si quedó uno de un corte anterior, no se toca: se usa el primer nombre libre.
+        std::string nuevo=std::string(ruta)+".nuevo";
+        for(int i=2;i<100;i++){
+            std::FILE* f=std::fopen(nuevo.c_str(),"rb");if(!f)break;
+            std::fclose(f);nuevo=std::string(ruta)+".nuevo"+std::to_string(i);
+        }
         uint64_t audio;{junco::Flujo f(ruta);audio=f.audio();}
         // Se arma al lado y se reemplaza de un solo paso: un corte de luz no deja el archivo a medias.
         onda::Reader r(ruta);onda::Writer w(nuevo.c_str());

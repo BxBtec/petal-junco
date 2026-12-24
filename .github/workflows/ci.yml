@@ -1,0 +1,37 @@
+name: pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  probar:
+    name: ${{ matrix.nombre }}
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: macOS arm64, sistema: macos-latest, cxx: c++, cc: cc }
+          - { nombre: Linux x86-64 con g++, sistema: ubuntu-latest, cxx: g++, cc: gcc }
+          - { nombre: Linux x86-64 con clang, sistema: ubuntu-latest, cxx: clang++, cc: clang }
+    env:
+      CXX: ${{ matrix.cxx }}
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar el códec
+        run: make -j4 codec
+      - name: Pruebas
+        run: make probar
+      - name: Sin SIMD y con cada nivel de instrucciones
+        run: make probar-rutas
+      - name: Guardar los archivos que fallaron
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fallas-${{ matrix.cxx }}-${{ runner.os }}
+          path: construido/fallas
+          if-no-files-found: ignore

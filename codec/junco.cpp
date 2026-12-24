@@ -41,7 +41,16 @@ int main(int argc,char** argv){
         const char* k;const uint8_t* v;size_t nk,nv;
         for(size_t i=0;junco_etiqueta(l.get(),i,&k,&nk,&v,&nv);i++){
             if(std::string(k,nk)=="COVER")std::printf("COVER: %zu bytes\n",nv);
-            else std::printf("%.*s=%.*s\n",int(nk),k,int(nv),reinterpret_cast<const char*>(v));
+            else{
+                // Las etiquetas pueden venir de un archivo ajeno: ningún carácter de control llega a la terminal.
+                std::string t(reinterpret_cast<const char*>(v),nv);
+                for(size_t j=0;j<t.size();j++){
+                    const auto c=(unsigned char)t[j];
+                    if(c<32 || c==127)t[j]=' ';
+                    else if(c==0xc2 && j+1<t.size() && (unsigned char)t[j+1]>=0x80 && (unsigned char)t[j+1]<0xa0)t[j]=t[j+1]=' ';
+                }
+                std::printf("%.*s=%s\n",int(nk),k,t.c_str());
+            }
         }
         return 0;
     }
