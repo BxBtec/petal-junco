@@ -1,0 +1,4 @@
+fuerte 16 bits, 5 minutos: 44754c1f
+fuerte 24 bits, 5 minutos: a0811720
+normal 16 bits, 5 minutos: 4ac83ee0
+normal 24 bits, 5 minutos: e76eb4c5
