@@ -709,7 +709,7 @@ El formato no tiene campos reservados que se puedan ignorar. Un lector que encue
 
 ## 16. Qué está verificado
 
-El lector de referencia y `junco leer` dieron el mismo WAV, byte por byte, en **414 archivos**: 190 de fragmentos de 4 a 18 segundos tomados de 36 archivos de música de nueve géneros, a 44,1, 48, 96 y 192 kHz, y 224 de señales sintéticas de 1 par a 25 segundos. Aparte, coincidieron tres obras de 73 a 131 segundos con los dos perfiles. Hay archivos de 16 y 24 bits, de los dos perfiles, con y sin etiquetas.
+El lector de referencia y `junco leer` dieron el mismo WAV, byte por byte, en **414 archivos**: 190 de fragmentos de 4 a 18 segundos tomados de 36 archivos de música de nueve géneros, a 44,1, 48, 96 y 192 kHz, y 224 de señales sintéticas de 1 par a 25 segundos. Aparte, coincidieron tres obras de 73 a 131 segundos con los dos perfiles. Hay archivos de 16 y 24 bits, de los dos perfiles, con y sin etiquetas. Para repetirlo: `python3 pruebas/formato.py . CARPETA_TEMPORAL [CARPETA_CON_FLAC]`; sin música corre sólo las señales sintéticas.
 
 Se ejercieron, y coincidieron:
 
