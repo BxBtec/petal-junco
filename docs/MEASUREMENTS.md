@@ -308,7 +308,7 @@ Source: `AudioCompression/23_g19/resultados/pc/`, against the files in `AudioCom
 
 ## What is missing
 
-- **Speed on a real PC,** with Windows or Linux. On GitHub's Linux machines the tests pass with clang; with g++ the audio is exact, but 24-bit compact files differ from the reference.
+- **Speed on a real PC,** with Windows or Linux. On GitHub's Linux machines the tests pass with g++ and clang, but they check correctness, not speed.
 - **Junco Units against the outside compressors** that are not FLAC.
 - **Junco Compact without SIMD,** with a properly compiled variant.
 - **The speed of HALAC, official TAK and LA.** TAK is in the table through TAKX, another implementation, which does not represent the original's speed.

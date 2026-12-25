@@ -251,11 +251,12 @@ make fuzz            # random damage for SEGUNDOS=900 seconds
 
 On the development Mac, all of them passed for this version except `fuzz`, which was run on the previous one: 348,566 deliberately damaged files, and none broke the readers.
 
-On GitHub's x86-64 Linux machines, the first run gave a mixed result:
+On GitHub's machines, with the [GCC 15 fix](https://github.com/BxBtec/petal-junco/pull/1):
 
-- **clang:** everything passed, including the non-SIMD, SSE2, SSE4.1 and AVX2 builds.
-- **g++:** round trips and damaged files passed, but 24-bit compact files were not byte-identical to the reference, so the check fails. The audio still comes back exact.
-- **macOS:** the job was canceled without running any step.
+- **Linux x86-64, g++ and clang:** everything passed, including the non-SIMD, SSE2, SSE4.1 and AVX2 builds.
+- **macOS arm64:** the native tests and the Python reader passed. The x86-64 build under Rosetta fails now and then when reading samples as floating-point numbers. The cause is unknown and the [issue is open](https://github.com/BxBtec/petal-junco/issues/2).
+
+**If you made 24-bit compact files with a GCC 15 build from before that fix,** encode them again from the original WAV. The program that wrote them could read them back, but the independent reader rejected them. Junco Units files are not affected.
 
 ## Limits
 

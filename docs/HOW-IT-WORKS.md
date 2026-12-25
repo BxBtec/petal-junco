@@ -127,7 +127,7 @@ Two processors can round the same decimal calculation differently. That never af
 
 The three variants (NEON for ARM, SSE2 for x86 and one without special instructions) wrote the same file on the 67 development tracks. The last one was compiled on the Mac with some NEON still in it; without it, it was tested on synthetic signals and under Rosetta. The cost was 14% more encoding time on the Mac.
 
-**There is one known exception.** On Linux x86-64, clang builds match the reference fingerprints at every instruction level, but g++ builds write different 24-bit compact files. The audio they return is exact.
+**There was one exception, now fixed.** On Linux x86-64, GCC 15 changed the result of an integer calculation in the octave filter, and its builds wrote different 24-bit compact files. The same program read them back exactly, but the independent reader rejected them. [The fix](https://github.com/BxBtec/petal-junco/pull/1) turns off one automatic optimization in that function. Since then, g++ and clang builds match the reference fingerprints at every instruction level.
 
 ## Why it uses little memory
 
