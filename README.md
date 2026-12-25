@@ -220,4 +220,4 @@ Todas pasaron en esta versión, salvo `fuzz`, que se corrió con la anterior: 34
 
 ## Licencia
 
-Todavía no hay una licencia elegida para este código. Incluye zlib 1.2.12, con la suya, en [codec/zlib/](codec/zlib). Las obras del examen no se redistribuyen: [datos/manifiesto.csv](datos/manifiesto.csv) indica de dónde bajarlas y bajo qué licencia.
+[MIT](LICENSE). El repositorio incluye zlib 1.2.12, con su propia licencia, en [codec/zlib/](codec/zlib). Las obras del examen no se redistribuyen: [datos/manifiesto.csv](datos/manifiesto.csv) indica de dónde bajarlas y bajo qué licencia.
