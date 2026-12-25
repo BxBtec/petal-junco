@@ -9,6 +9,7 @@
 import argparse, os, platform, shutil, signal, struct, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from zlib import crc32
 
 AQUI = Path(__file__).resolve().parent
 NUCLEOS = os.cpu_count() or 2
@@ -76,6 +77,34 @@ def huellas(b, tmp, envolver=(), entorno=None, hilos=(1, 8)):
         falla(f"las huellas no son las de referencia: {sorted(dadas ^ ref)}")
     for bits in (16, 24):
         (tmp / f"senal{bits}.wav").unlink()
+
+
+def compacto24(b, tmp):
+    """Con dos bloques se activa la cascada de octavas. Comparar los bytes y el PCM por separado."""
+    nombre = "largo8192_24"
+    wav = tmp / (nombre + ".wav")
+    subprocess.run([b / "prueba_biblioteca", "senal", nombre, wav], check=True)
+    lector = AQUI.parent / "herramientas" / "lector_referencia.py"
+    original = wav.read_bytes()
+    ref = (AQUI / "huellas_sinteticas.txt").read_text().splitlines()
+    for perfil in ("compacto", "compacto-fuerte"):
+        base = None
+        for ruta in ("escalar", "sse2", "sse41", "avx2"):
+            z = tmp / f"{perfil}.{ruta}.petal"
+            w = z.with_suffix(".wav")
+            subprocess.run([b / "junco", perfil, wav, z, "1"], check=True,
+                           env={**os.environ, "PETAL_SIMD": ruta})
+            datos = z.read_bytes()
+            if base is None:
+                base = datos
+            if datos != base:
+                falla(f"{perfil} {ruta}: el archivo difiere del escalar ({len(datos)} vs {len(base)} bytes)")
+            crc = f"{crc32(datos):08x}"
+            if f"{nombre} {perfil} {crc32(original):08x} {crc}" not in ref:
+                falla(f"{perfil} {ruta}: huella {crc}, inicio {datos[32:64].hex()}")
+            r = correr(sys.executable, lector, z, w)
+            if r.returncode or w.read_bytes() != original:
+                falla(f"{perfil} {ruta}: el lector de referencia no recuperó el WAV. {texto(r)}")
 
 
 def biblioteca(b, tmp, entorno=None, limite=900):
@@ -310,6 +339,8 @@ def main():
             with Etapa(f"daño al azar durante {a.fuzz:.0f} s"):
                 ensayar(c, corpus(b, tmp), tmp, a.semilla, NUCLEOS, segundos=a.fuzz, limite_mib=1 << 20)
         else:
+            with Etapa("compacto de 24 bits por ruta y lector independiente"):
+                compacto24(b, tmp)
             with Etapa("huellas del laboratorio, 1 y 8 hilos"):
                 huellas(b, tmp)
             with Etapa("biblioteca: ida y vuelta, acceso aleatorio, hilos y etiquetas"):

@@ -41,6 +41,11 @@ template<int SHIFT> inline int64_t round_nearest(int64_t x){
 }
 
 template<const auto& H, bool UPDATE, int SIGN, bool BOUNDARY>
+// GCC 15 altera el resultado de la convolución escalar en -O3, incluso
+// en los bordes que comparten SSE2 y AVX2. Conservar los SIMD explícitos.
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 15
+__attribute__((optimize("no-tree-vectorize")))
+#endif
 void segment(int32_t* __restrict dst, int start, int end, const int32_t* __restrict src, int m){
     constexpr int K = sizeof(H)/sizeof(H[0]);
     constexpr int shift = UPDATE ? 27 : 26;
