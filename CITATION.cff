@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use or discuss this work, please cite it as below."
+title: "Junco, the PETAL lossless audio codec"
+type: software
+authors:
+  - family-names: "Barceló"
+    given-names: "Lautaro"
+    alias: lauutt
+version: "2.0"
+date-released: "2026-12-25"
+license: MIT
+repository-code: "https://github.com/BxBtec/petal-junco"

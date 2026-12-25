@@ -1,6 +1,6 @@
 """Lector de referencia del formato por unidades, en Python puro.
 
-Está escrito a partir de docs/UNIDADES.md, sin compartir código con el códec en C++.
+Está escrito a partir de docs/FORMAT-UNITS.md, sin compartir código con el códec en C++.
 Cada parte cita el apartado (§) que implementa. Lo usa lector_referencia.py.
 """
 import os
@@ -17,7 +17,7 @@ Q = 21
 
 # ------------------------------------------------- Anexo A
 def _tablas():
-    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'UNIDADES-TABLAS.txt')
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'UNIT-TABLES.txt')
     t = {}
     with open(ruta, encoding='utf-8') as f:
         for renglon in f:

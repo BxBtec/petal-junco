@@ -2,7 +2,7 @@
 """Rehace los gráficos y las tablas de Junco a partir de datos/.
 
     python3 herramientas/graficos.py            escribe docs/graficos/*.svg
-    python3 herramientas/graficos.py tablas     imprime en Markdown las tablas de docs/MEDICIONES.md
+    python3 herramientas/graficos.py tablas     imprime en Markdown las tablas de docs/MEASUREMENTS.md
 
 Solo usa la biblioteca estándar. Antes de dibujar recalcula la frontera desde los bytes y los
 tiempos de cada obra, y se detiene si no coincide con datos/frontera.csv.
@@ -36,7 +36,7 @@ def leer(nombre):
 
 
 def num(v, decimales=1):
-    return f'{v:,.{decimales}f}'.replace(',', ' ').replace('.', ',').replace(' ', '.')
+    return f'{v:,.{decimales}f}'
 
 
 # ---------------------------------------------------------------- cuentas
@@ -119,7 +119,7 @@ class Lienzo:
 
 
 # Dónde va cada nombre: corrimiento desde el punto y ancla. Lo que no figura queda sin nombre
-# en el gráfico y se lee en la tabla de docs/MEDICIONES.md.
+# en el gráfico y se lee en la tabla de docs/MEASUREMENTS.md.
 ROTULOS = {
     'escribir': {
         'junco': (-12, 4, 'end'), 'normal': (-10, 20, 'end'), 'fuerte': (8, 24, 'start'), 'arco1': (0, 24, 'middle'),
@@ -140,27 +140,29 @@ ROTULOS = {
 
 def nube(tema, que, datos, compresores):
     verbo = {'escribir': 'comprimir', 'leer': 'leer'}[que]
+    accion = {'escribir': 'encoding', 'leer': 'decoding'}[que]
+    hacer = {'escribir': 'encode', 'leer': 'decode'}[que]
     A, H = 860, 560
     izq, der, arr, aba = 62, 24, 84, 58
     x0, x1 = {'escribir': (.9, 1100), 'leer': (.32, 260)}[que]
     y0, y1 = 50.6, 62.5
     X = lambda ns: izq + (A - izq - der) * math.log(ns * SEGUNDOS_POR_HORA / x0) / math.log(x1 / x0)
     Y = lambda p: H - aba - (H - arr - aba) * (p - y0) / (y1 - y0)
-    s = Lienzo(tema, A, H, f'Tamaño contra tiempo al {verbo}',
-               'Nube de 33 compresores. Los cuatro propios forman el borde de abajo a la izquierda.')
-    s.texto(20, 30, f'Los 33 compresores al {verbo}: tamaño contra tiempo', 17, 'tinta', 600)
-    s.texto(20, 51, 'Tamaño del archivo, en % del WAV. Más abajo es más chico; más a la izquierda, más rápido.', 12.5)
+    s = Lienzo(tema, A, H, f'Size against {accion} time',
+               "Scatter of 33 compressors. This project's four form the lower-left edge.")
+    s.texto(20, 30, f'The 33 compressors when {accion}: size against time', 17, 'tinta', 600)
+    s.texto(20, 51, 'File size, as % of the WAV. Lower is smaller; further left is faster.', 12.5)
     for p in range(52, 63, 2):
         s.linea(izq, Y(p), A - der, Y(p))
-        s.texto(izq - 9, Y(p) + 4, f'{p} %', 12, ancla='end')
+        s.texto(izq - 9, Y(p) + 4, f'{p}%', 12, ancla='end')
     s.linea(izq, H - aba, A - der, H - aba, 'ajeno')
     for v in (.5, 1, 3, 10, 30, 100, 300, 1000):
         if x0 <= v <= x1:
             x = X(v / SEGUNDOS_POR_HORA)
             s.linea(x, H - aba, x, H - aba + 5, 'ajeno')
             s.texto(x, H - aba + 20, num(v, 1 if v < 1 else 0) + ' s', 12, ancla='middle')
-    s.texto((izq + A - der) / 2, H - 14, f'Segundos de procesador para {verbo} una hora de música, un hilo '
-            '(escala logarítmica)', 12.5, ancla='middle')
+    s.texto((izq + A - der) / 2, H - 14, f'Processor seconds to {hacer} one hour of music, one thread '
+            '(logarithmic scale)', 12.5, ancla='middle')
     borde = sorted((c for c in datos if datos[c]['en_' + que]), key=lambda c: (datos[c][que], -datos[c]['tam']))
     pts = [(X(datos[borde[0]][que]), arr)]
     for c in borde:
@@ -185,11 +187,11 @@ def nube(tema, que, datos, compresores):
             s.propio(X(f[que]), Y(f['tam']), compresores[c]['nombre'])
     lx = A - 330
     s.propio(lx, 72, r=5)
-    s.texto(lx + 11, 76, 'de este proyecto')
+    s.texto(lx + 11, 76, 'this project')
     s.ajeno(lx + 122, 72)
-    s.texto(lx + 132, 76, 'ajenos')
+    s.texto(lx + 132, 76, 'others')
     s.trazo([(lx + 186, 72), (lx + 208, 72)], 'linea', 1.5)
-    s.texto(lx + 215, 76, 'frontera')
+    s.texto(lx + 215, 76, 'frontier')
     s.guardar(f'frontera-{verbo}-{tema}.svg')
 
 
@@ -199,18 +201,18 @@ def camino(tema, todas):
     izq, der, arr, aba = 62, 30, 74, 58
     X = lambda v: izq + (A - izq - der) * (v - .7) / (2.5 - .7)
     Y = lambda p: arr + (H - arr - aba) * (p + .09) / .96
-    s = Lienzo(tema, A, H, 'De Junco 1 a Junco compacto',
-               'Cada punto agrega una pieza a la anterior: tamaño ahorrado y tiempo de compresión.')
-    s.texto(20, 30, 'El camino: qué agregó cada pieza', 17, 'tinta', 600)
-    s.texto(20, 51, 'Ahorro acumulado contra Junco 1, en %. Más abajo es más chico. 67 obras de desarrollo.', 12.5)
+    s = Lienzo(tema, A, H, 'From Junco 1 to Junco Compact',
+               'Each point adds a part to the previous one: size saved and encoding time.')
+    s.texto(20, 30, 'The path: what each part added', 17, 'tinta', 600)
+    s.texto(20, 51, 'Cumulative saving against Junco 1, in %. Lower is smaller. 67 development tracks.', 12.5)
     for i in range(0, 9, 2):
         s.linea(izq, Y(i / 10), A - der, Y(i / 10))
-        s.texto(izq - 9, Y(i / 10) + 4, num(i / 10, 1) + ' %', 12, ancla='end')
+        s.texto(izq - 9, Y(i / 10) + 4, num(i / 10, 1) + '%', 12, ancla='end')
     for v in (.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5):
         s.linea(X(v), H - aba, X(v), H - aba + 5, 'ajeno')
-        s.texto(X(v), H - aba + 20, num(v, 2).rstrip('0').rstrip(',') + '×', 12, ancla='middle')
+        s.texto(X(v), H - aba + 20, num(v, 2).rstrip('0').rstrip('.') + '×', 12, ancla='middle')
     s.linea(izq, H - aba, A - der, H - aba, 'ajeno')
-    s.texto((izq + A - der) / 2, H - 14, 'Tiempo al comprimir, en veces el de Junco 1', 12.5, ancla='middle')
+    s.texto((izq + A - der) / 2, H - 14, "Encoding time, as a multiple of Junco 1's", 12.5, ancla='middle')
     P = [(X(float(r['escribir_veces_junco1'])), Y(float(r['ahorro_pct']))) for r in pasos]
     s.trazo(P[:5], 'linea', 2)
     s.trazo(P[4:], 'ajeno', 2)
@@ -227,9 +229,9 @@ def camino(tema, todas):
         s.texto(x + dx, y + dy, r['nombre'], 13 if perfil else 12.5, 'tinta' if perfil else 'texto',
                 600 if perfil else 400, ancla)
     a, j = todas['arco1'], todas['junco']
-    for i, linea in enumerate(('Arco 1 queda fuera de esta escala: en el examen',
-                               f'ahorró {num(100 * (1 - a["tam"] / j["tam"]), 2)} % contra Junco 1 y tardó '
-                               f'{num(a["escribir"] / j["escribir"], 1)} veces al comprimir.')):
+    for i, linea in enumerate(('Arco 1 is off this scale: on the test',
+                               f'it saved {num(100 * (1 - a["tam"] / j["tam"]), 2)}% against Junco 1 and took '
+                               f'{num(a["escribir"] / j["escribir"], 1)} times as long to encode.')):
         s.texto(izq + 12, H - aba - 34 + 17 * i, linea, 12.5)
     s.guardar(f'camino-{tema}.svg')
 
@@ -241,32 +243,32 @@ def por_obra(tema, obras):
     izq, der, arr, aba = 62, 24, 74, 40
     Y = lambda p: H - aba - (H - arr - aba) * p / 60
     paso = (A - izq - der) / len(v)
-    s = Lienzo(tema, A, H, 'Ahorro de Junco compacto contra FLAC -8, obra por obra',
-               'Treinta y seis columnas ordenadas de mayor a menor.')
-    s.texto(20, 30, 'Cuánto más chico que FLAC -8, obra por obra', 17, 'tinta', 600)
-    s.texto(20, 51, 'Ahorro de Junco compacto en cada una de las 36 obras del examen, de mayor a menor.', 12.5)
+    s = Lienzo(tema, A, H, "Junco Compact's saving against FLAC -8, track by track",
+               'Thirty-six columns, sorted from largest to smallest.')
+    s.texto(20, 30, 'How much smaller than FLAC -8, track by track', 17, 'tinta', 600)
+    s.texto(20, 51, "Junco Compact's saving on each of the 36 test tracks, from largest to smallest.", 12.5)
     for p in range(0, 61, 20):
         s.linea(izq, Y(p), A - der, Y(p), 'ajeno' if p == 0 else 'grilla')
-        s.texto(izq - 9, Y(p) + 4, f'{p} %', 12, ancla='end')
+        s.texto(izq - 9, Y(p) + 4, f'{p}%', 12, ancla='end')
     for i, (p, rep, obra) in enumerate(v):
         x, w, h = izq + i * paso + 3, paso - 6, max(Y(0) - Y(p), 1)
         r = min(4, h, w / 2)
         s.p.append(f'<path d="M{x:.1f} {Y(0):.1f}v{-(h - r):.1f}q0 {-r:.1f} {r:.1f} {-r:.1f}h{w - 2 * r:.1f}'
                    f'q{r:.1f} 0 {r:.1f} {r:.1f}v{h - r:.1f}z" fill="{s.t["ajeno" if rep else "barra"]}">'
-                   f'<title>{obra}: {num(p)} %</title></path>')
-    s.texto(izq + 4 * paso + 8, Y(v[0][0]) + 12, 'En gris, las cuatro obras muy repetitivas:', 12.5, 'tinta')
-    s.texto(izq + 4 * paso + 8, Y(v[0][0]) + 29, 'Junco encuentra los pasajes iguales y FLAC no los busca.', 12.5)
+                   f'<title>{obra}: {num(p)}%</title></path>')
+    s.texto(izq + 4 * paso + 8, Y(v[0][0]) + 12, 'In gray, the four very repetitive tracks:', 12.5, 'tinta')
+    s.texto(izq + 4 * paso + 8, Y(v[0][0]) + 29, 'Junco finds the repeated passages, and FLAC does not look for them.', 12.5)
     mediana = statistics.median(p for p, _, _ in v)
     s.linea(izq, Y(mediana), A - der, Y(mediana), 'texto', 1.5, 'stroke-dasharray="6 4"')
-    s.texto(A - der, Y(mediana) - 8, f'mediana: {num(mediana)} %', 12.5, 'tinta', ancla='end')
-    s.texto((izq + A - der) / 2, H - 14, 'Cada columna es una obra', 12.5, ancla='middle')
+    s.texto(A - der, Y(mediana) - 8, f'median: {num(mediana)}%', 12.5, 'tinta', ancla='end')
+    s.texto((izq + A - der) / 2, H - 14, 'Each column is one track', 12.5, ancla='middle')
     s.guardar(f'por-obra-{tema}.svg')
 
 
 # ---------------------------------------------------------------- Junco por unidades
 
 PERFILES = ('minimo', 'rapido', 'medio', 'normal', 'fuerte')
-NOMBRE = dict(minimo='mínimo', rapido='rápido')
+NOMBRE = {}  # los perfiles se muestran como se escriben en la terminal
 NIVELES = tuple(f'flac{n}' for n in range(9))
 
 
@@ -296,10 +298,10 @@ def frontera_unidades(tema, datos, cubre, cuantas):
     x0, x1, y0, y1 = 80, 1000, 96.4, 111.5
     X = lambda v: izq + (A - izq - der) * math.log(v / x0) / math.log(x1 / x0)
     Y = lambda p: H - aba - (H - arr - aba) * (p - y0) / (y1 - y0)
-    s = Lienzo(tema, A, H, 'Junco por unidades contra los nueve niveles de FLAC',
-               'Los cinco perfiles de Junco quedan abajo y a la izquierda de los nueve niveles de FLAC.')
-    s.texto(20, 30, 'Junco por unidades contra los nueve niveles de FLAC, al comprimir', 17, 'tinta', 600)
-    s.texto(20, 51, f'Tamaño total de {cuantas} obras, con FLAC -8 = 100. Más abajo es más chico; más a la izquierda, menos trabajo.', 12.5)
+    s = Lienzo(tema, A, H, 'Junco Units against the nine FLAC levels',
+               "Junco's five profiles sit below and to the left of FLAC's nine levels.")
+    s.texto(20, 30, 'Junco Units against the nine FLAC levels, when encoding', 17, 'tinta', 600)
+    s.texto(20, 51, f'Total size of {cuantas} tracks, with FLAC -8 = 100. Lower is smaller; further left is less work.', 12.5)
     for p in range(98, 112, 2):
         s.linea(izq, Y(p), A - der, Y(p))
         s.texto(izq - 9, Y(p) + 4, str(p), 12, ancla='end')
@@ -307,7 +309,7 @@ def frontera_unidades(tema, datos, cubre, cuantas):
     for v in (100, 200, 300, 500, 1000):
         s.linea(X(v), H - aba, X(v), H - aba + 5, 'ajeno')
         s.texto(X(v), H - aba + 20, num(v, 0), 12, ancla='middle' if v < x1 else 'end')
-    s.texto((izq + A - der) / 2, H - 14, 'Instrucciones por cada par de muestras, un hilo (escala logarítmica)', 12.5, ancla='middle')
+    s.texto((izq + A - der) / 2, H - 14, 'Instructions per pair of samples, one thread (logarithmic scale)', 12.5, ancla='middle')
     s.trazo([(X(datos[c]['instrucciones']), Y(datos[c]['tam'])) for c in sorted(NIVELES, key=lambda c: datos[c]['instrucciones'])], 'ajeno', 1.5)
     s.trazo([(X(datos[c]['instrucciones']), Y(datos[c]['tam'])) for c in PERFILES], 'linea', 2)
     lugar = dict(flac0=(9, 4, 'start'), flac1=(9, 2, 'start'), flac2=(9, 4, 'start'), flac3=(-9, 4, 'end'), flac4=(4, -10, 'start'), flac5=(0, -11, 'middle'),
@@ -324,7 +326,7 @@ def frontera_unidades(tema, datos, cubre, cuantas):
         s.texto(x + dx, y + dy, NOMBRE.get(c, c), 13, 'tinta', 600, ancla)
     lx = A - 250
     s.propio(lx, 72, r=5)
-    s.texto(lx + 11, 76, 'Junco por unidades')
+    s.texto(lx + 11, 76, 'Junco Units')
     s.ajeno(lx + 146, 72)
     s.texto(lx + 156, 76, 'FLAC 1.5.0')
     s.guardar(f'frontera-unidades-{tema}.svg')
@@ -332,20 +334,20 @@ def frontera_unidades(tema, datos, cubre, cuantas):
 
 def confirmacion(tema):
     filas = leer('confirmacion_unidades.csv')
-    medidas = [('Tamaño', lambda f: int(f['bytes']) / int(f['flac']))] + [
-        (n, lambda f, k=k: float(f[k])) for n, k in (('Instrucciones al comprimir', 'comprimir_ins'), ('Memoria al comprimir', 'comprimir_mem'),
-                                                     ('Instrucciones al leer', 'leer_ins'), ('Memoria al leer', 'leer_mem'))]
+    medidas = [('Size', lambda f: int(f['bytes']) / int(f['flac']))] + [
+        (n, lambda f, k=k: float(f[k])) for n, k in (('Instructions to encode', 'comprimir_ins'), ('Memory to encode', 'comprimir_mem'),
+                                                     ('Instructions to decode', 'leer_ins'), ('Memory to decode', 'leer_mem'))]
     A, H = 860, 360
     izq, der, arr, aba = 196, 92, 84, 52
     X = lambda v: izq + (A - izq - der) * (v - .3) / (1.05 - .3)
-    s = Lienzo(tema, A, H, 'Junco normal contra FLAC -8 en las 45 obras de confirmación',
-               'En las cinco medidas, todas las obras quedan a la izquierda del empate.')
-    s.texto(20, 30, 'Las 45 obras de confirmación, una por una', 17, 'tinta', 600)
-    s.texto(20, 51, 'Junco normal dividido FLAC -8. Cada punto es una obra; a la izquierda del 1, gana Junco.', 12.5)
+    s = Lienzo(tema, A, H, 'Junco normal against FLAC -8 on the 45 confirmation tracks',
+               'On all five measures, every track falls to the left of the tie.')
+    s.texto(20, 30, 'The 45 confirmation tracks, one by one', 17, 'tinta', 600)
+    s.texto(20, 51, 'Junco normal divided by FLAC -8. Each dot is a track; to the left of 1, Junco wins.', 12.5)
     for v in (.4, .6, .8, 1):
         s.linea(X(v), arr - 8, X(v), H - aba, 'tinta' if v == 1 else 'grilla', 1.5 if v == 1 else 1)
-        s.texto(X(v), H - aba + 20, num(v, 1) if v < 1 else '1, empate', 12, ancla='middle')
-    s.texto(A - 20, 76, 'promedio', 12, ancla='end')
+        s.texto(X(v), H - aba + 20, num(v, 1) if v < 1 else '1, tie', 12, ancla='middle')
+    s.texto(A - 20, 76, 'average', 12, ancla='end')
     for i, (nombre, f) in enumerate(medidas):
         y = arr + 22 + i * 44
         v = sorted(f(x) for x in filas)
@@ -355,41 +357,41 @@ def confirmacion(tema):
         m = statistics.mean(v)
         s.linea(X(m), y - 12, X(m), y + 12, 'tinta', 2.5)
         s.texto(A - 20, y + 4, num(m, 3), 13, 'tinta', 600, 'end')
-    s.texto((izq + A - der) / 2, H - 10, 'La raya marca el promedio', 12, ancla='middle')
+    s.texto((izq + A - der) / 2, H - 10, 'The bar marks the average', 12, ancla='middle')
     s.guardar(f'confirmacion-{tema}.svg')
 
 
 def tablas_unidades(datos, cubre, cuantas):
-    print('| | Tamaño contra FLAC -8 | Instrucciones por par | Ciclos por par | Instrucciones, sin SIMD | Ciclos, sin SIMD |\n|---|---:|---:|---:|---:|---:|')
+    print('| | Size against FLAC -8 | Instructions per pair | Cycles per pair | Instructions, no SIMD | Cycles, no SIMD |\n|---|---:|---:|---:|---:|---:|')
     for c in PERFILES + NIVELES:
         d = datos[c]
         n = f'**{NOMBRE.get(c, c)}**' if c in PERFILES else f'FLAC -{c[4:]}'
-        print(f'| {n} | {"+" if d["tam"] >= 100 else "−"}{num(abs(d["tam"] - 100), 2)} % | ' + ' | '.join(
+        print(f'| {n} | {"+" if d["tam"] >= 100 else "−"}{num(abs(d["tam"] - 100), 2)}% | ' + ' | '.join(
             num(d[k], 0) for k in ('instrucciones', 'ciclos', 'instrucciones_escalar', 'ciclos_escalar')) + ' |')
-    print(f'\n| Obras, de {cuantas}, con algún perfil más chico y con menos trabajo | ' + ' | '.join(f'-{n}' for n in range(9)) + ' |\n|---|' + '---:|' * 9)
-    for t, k in (('Instrucciones', 'instrucciones'), ('Ciclos', 'ciclos'), ('Instrucciones, sin SIMD', 'instrucciones_escalar'), ('Ciclos, sin SIMD', 'ciclos_escalar')):
+    print(f'\n| Tracks, out of {cuantas}, with some profile that is smaller and takes less work | ' + ' | '.join(f'-{n}' for n in range(9)) + ' |\n|---|' + '---:|' * 9)
+    for t, k in (('Instructions', 'instrucciones'), ('Cycles', 'ciclos'), ('Instructions, no SIMD', 'instrucciones_escalar'), ('Cycles, no SIMD', 'ciclos_escalar')):
         print(f'| {t} | ' + ' | '.join(str(cubre[n][k]) for n in NIVELES) + ' |')
     a = leer('unidades_acceso.csv')
-    print('\n| Bytes que hay que bajar, promedio | Junco por unidades | FLAC -8 | Obras en que gana Junco |\n|---|---:|---:|---:|')
-    for t, k in (('Empezar a sonar', 'abrir'), ('Saltar a un punto', 'salto'), ('Peor salto de cada obra', 'salto_peor')):
+    print('\n| Bytes to download, average | Junco Units | FLAC -8 | Tracks where Junco wins |\n|---|---:|---:|---:|')
+    for t, k in (('Start playing', 'abrir'), ('Jump to a point', 'salto'), ('Worst jump in each track', 'salto_peor')):
         u, f = [float(r[k]) for r in a], [float(r[k + '_flac']) for r in a]
-        print(f'| {t} | {num(statistics.mean(u), 0)} | {num(statistics.mean(f), 0)} | {sum(x < y for x, y in zip(u, f))} de {len(a)} |')
+        print(f'| {t} | {num(statistics.mean(u), 0)} | {num(statistics.mean(f), 0)} | {sum(x < y for x, y in zip(u, f))} of {len(a)} |')
     n, f8 = ({r['obra']: int(r['bytes']) for r in leer('unidades_desarrollo.csv') if r['codec'] == c} for c in ('normal', 'flac8'))
     k = sum(int(r['bytes_compacto']) for r in a)
-    print(f'\nEn las {len(a)} obras: normal ocupa {num(100 * sum(n.values()) / k - 100, 2)} % más que compacto; '
-          f'compacto, {num(100 - 100 * k / sum(f8.values()), 2)} % menos que FLAC -8.')
+    print(f'\nOn the {len(a)} tracks: normal takes {num(100 * sum(n.values()) / k - 100, 2)}% more space than compact; '
+          f'compact, {num(100 - 100 * k / sum(f8.values()), 2)}% less than FLAC -8.')
 
 
 # ---------------------------------------------------------------- tablas
 
 def tablas(todas, sin, compresores):
-    print('| Compresor | Tamaño sin las 4 | Comprimir | Leer | Tamaño, 36 obras | Comprimir | Leer | Rondas |')
+    print('| Compressor | Size without the 4 | Encode | Decode | Size, 36 tracks | Encode | Decode | Rounds |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|')
     for c in sorted(sin, key=lambda c: sin[c]['tam']):
         n = compresores[c]['nombre']
         n = f'**{n}**' if compresores[c]['propio'] == '1' else n
         a, b = sin[c], todas[c]
-        print(f'| {n} | {num(a["tam"], 2)} % | {num(a["escribir"])} | {num(a["leer"])} | {num(b["tam"], 2)} % | '
+        print(f'| {n} | {num(a["tam"], 2)}% | {num(a["escribir"])} | {num(a["leer"])} | {num(b["tam"], 2)}% | '
               f'{num(b["escribir"])} | {num(b["leer"])} | {compresores[c]["rondas"]} |')
 
 

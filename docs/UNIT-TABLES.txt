@@ -1,4 +1,4 @@
-# Tablas del formato por unidades (docs/UNIDADES.md, anexo A). «16x256» son 256 valores iguales a 16.
+# Tables of the unit format (docs/FORMAT-UNITS.md, Annex A). "16x256" is 256 values equal to 16.
 LARGO: 1 256 415 507 419 247 203
 DELTA: 99 307 157 92 46 22 9 5 4 2 1x109 2 1 3 6 8 10 16 21 23 18 21 20 16 12 11 8 6 3 2 2 1x109 2 4 6 13 36 88 206 523
 ESTRECHAR: 0x12 1x3 0x13 1 0x3

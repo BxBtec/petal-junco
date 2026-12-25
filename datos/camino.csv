@@ -1,8 +1,8 @@
 paso,nombre,ahorro_pct,escribir_veces_junco1,leer_veces_junco1,rondas,fuente
 0,Junco 1,0,1,1,3,33_escritor/README.md
-1,Cuentas previas más rápidas,0.0007,0.9095,1.0012,1,33_escritor/resultados/aportes_resumen.csv
-2,Árbol de mitades,0.2528,1.0489,0.9670,1,33_escritor/resultados/aportes_resumen.csv
-3,Órdenes elegidos en conjunto,0.3931,1.2294,0.9834,1,33_escritor/resultados/aportes_resumen.csv
-4,Cortes óptimos: Junco compacto,0.5210,1.3458,0.9862,3,33_escritor/resultados/curva_resumen.csv
-5,Segunda pasada,0.5953,1.9322,0.9795,1,33_escritor/resultados/aportes_resumen.csv
-6,Más búsqueda: compacto fuerte,0.7395,2.2492,0.9848,3,33_escritor/resultados/curva_resumen.csv
+1,Faster preliminary calculations,0.0007,0.9095,1.0012,1,33_escritor/resultados/aportes_resumen.csv
+2,Tree of halves,0.2528,1.0489,0.9670,1,33_escritor/resultados/aportes_resumen.csv
+3,Orders chosen together,0.3931,1.2294,0.9834,1,33_escritor/resultados/aportes_resumen.csv
+4,Optimal cuts: Junco Compact,0.5210,1.3458,0.9862,3,33_escritor/resultados/curva_resumen.csv
+5,Second pass,0.5953,1.9322,0.9795,1,33_escritor/resultados/aportes_resumen.csv
+6,More search: Compact Strong,0.7395,2.2492,0.9848,3,33_escritor/resultados/curva_resumen.csv

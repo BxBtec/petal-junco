@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-<title>Tamaño contra tiempo al leer</title><desc>Nube de 33 compresores. Los cuatro propios forman el borde de abajo a la izquierda.</desc>
+<title>Size against decoding time</title><desc>Scatter of 33 compressors. This project&#x27;s four form the lower-left edge.</desc>
 <rect width="860" height="560" rx="6" fill="#FFFFFF"/>
-<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Los 33 compresores al leer: tamaño contra tiempo</text>
-<text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Tamaño del archivo, en % del WAV. Más abajo es más chico; más a la izquierda, más rápido.</text>
+<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >The 33 compressors when decoding: size against time</text>
+<text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >File size, as % of the WAV. Lower is smaller; further left is faster.</text>
 <line x1="62.0" y1="452.8" x2="836.0" y2="452.8" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="456.8" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >52 %</text>
+<text x="53.0" y="456.8" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >52%</text>
 <line x1="62.0" y1="382.6" x2="836.0" y2="382.6" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="386.6" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >54 %</text>
+<text x="53.0" y="386.6" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >54%</text>
 <line x1="62.0" y1="312.3" x2="836.0" y2="312.3" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="316.3" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >56 %</text>
+<text x="53.0" y="316.3" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >56%</text>
 <line x1="62.0" y1="242.1" x2="836.0" y2="242.1" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="246.1" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >58 %</text>
+<text x="53.0" y="246.1" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >58%</text>
 <line x1="62.0" y1="171.8" x2="836.0" y2="171.8" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="175.8" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >60 %</text>
+<text x="53.0" y="175.8" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >60%</text>
 <line x1="62.0" y1="101.6" x2="836.0" y2="101.6" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="105.6" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >62 %</text>
+<text x="53.0" y="105.6" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >62%</text>
 <line x1="62.0" y1="502.0" x2="836.0" y2="502.0" stroke="#868B91" stroke-width="1" />
 <line x1="113.6" y1="502.0" x2="113.6" y2="507.0" stroke="#868B91" stroke-width="1" />
-<text x="113.6" y="522.0" font-size="12" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,5 s</text>
+<text x="113.6" y="522.0" font-size="12" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.5 s</text>
 <line x1="193.6" y1="502.0" x2="193.6" y2="507.0" stroke="#868B91" stroke-width="1" />
 <text x="193.6" y="522.0" font-size="12" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >1 s</text>
 <line x1="320.5" y1="502.0" x2="320.5" y2="507.0" stroke="#868B91" stroke-width="1" />
@@ -28,7 +28,7 @@
 <text x="586.5" y="522.0" font-size="12" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >30 s</text>
 <line x1="725.6" y1="502.0" x2="725.6" y2="507.0" stroke="#868B91" stroke-width="1" />
 <text x="725.6" y="522.0" font-size="12" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >100 s</text>
-<text x="449.0" y="546.0" font-size="12.5" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Segundos de procesador para leer una hora de música, un hilo (escala logarítmica)</text>
+<text x="449.0" y="546.0" font-size="12.5" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Processor seconds to decode one hour of music, one thread (logarithmic scale)</text>
 <path d="M216.2 84.0L216.2 426.7L216.2 426.7L216.2 426.7L216.2 438.7L216.6 438.7L216.6 445.5L297.4 445.5L297.4 469.4L836.0 469.4" fill="none" stroke="#1B1C1E" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
 <circle cx="761.3" cy="425.3" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>OptimFROG 10</title></circle>
 <circle cx="624.5" cy="403.0" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>OptimFROG 6</title></circle>
@@ -36,7 +36,7 @@
 <circle cx="775.5" cy="385.8" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>Tola archive</title></circle>
 <circle cx="432.4" cy="376.7" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>Tola</title></circle>
 <circle cx="526.1" cy="370.2" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>OptimFROG 2</title></circle>
-<circle cx="404.6" cy="365.8" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>Tola rápida</title></circle>
+<circle cx="404.6" cy="365.8" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>Tola fast</title></circle>
 <circle cx="498.9" cy="363.2" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>MPEG-4 ALS b</title></circle>
 <circle cx="343.3" cy="363.2" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>TAK 0 (TAKX)</title></circle>
 <circle cx="769.5" cy="347.3" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>MPEG-4 ALS z3</title></circle>
@@ -61,9 +61,9 @@
 <circle cx="426.0" cy="105.4" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>ALAC (FFmpeg)</title></circle>
 <text x="297.4" y="493.4" font-size="13" font-weight="600" text-anchor="middle" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Arco 1</text>
 <line x1="208.6" y1="445.5" x2="175.6" y2="459.5" stroke="#55595E" stroke-width="1" />
-<text x="170.6" y="463.5" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Compacto fuerte</text>
+<text x="170.6" y="463.5" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Compact Strong</text>
 <line x1="208.2" y1="438.7" x2="175.2" y2="439.7" stroke="#55595E" stroke-width="1" />
-<text x="170.2" y="443.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco compacto</text>
+<text x="170.2" y="443.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco Compact</text>
 <line x1="208.2" y1="426.7" x2="175.2" y2="414.7" stroke="#55595E" stroke-width="1" />
 <text x="170.2" y="418.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco 1</text>
 <text x="761.3" y="414.3" font-size="12" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >OptimFROG 10</text>
@@ -81,13 +81,13 @@
 <text x="377.9" y="115.5" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >TAK-X 0</text>
 <text x="435.0" y="109.4" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >ALAC (FFmpeg)</text>
 <circle cx="297.4" cy="469.4" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Arco 1</title></circle>
-<circle cx="216.6" cy="445.5" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Compacto fuerte</title></circle>
-<circle cx="216.2" cy="438.7" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Junco compacto</title></circle>
+<circle cx="216.6" cy="445.5" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Compact Strong</title></circle>
+<circle cx="216.2" cy="438.7" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Junco Compact</title></circle>
 <circle cx="216.2" cy="426.7" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Junco 1</title></circle>
 <circle cx="530.0" cy="72.0" r="5" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title></title></circle>
-<text x="541.0" y="76.0" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >de este proyecto</text>
+<text x="541.0" y="76.0" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >this project</text>
 <circle cx="652.0" cy="72.0" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title></title></circle>
-<text x="662.0" y="76.0" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >ajenos</text>
+<text x="662.0" y="76.0" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >others</text>
 <path d="M716.0 72.0L738.0 72.0" fill="none" stroke="#1B1C1E" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
-<text x="745.0" y="76.0" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >frontera</text>
+<text x="745.0" y="76.0" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >frontier</text>
 </svg>

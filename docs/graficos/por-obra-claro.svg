@@ -1,55 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-<title>Ahorro de Junco compacto contra FLAC -8, obra por obra</title><desc>Treinta y seis columnas ordenadas de mayor a menor.</desc>
+<title>Junco Compact&#x27;s saving against FLAC -8, track by track</title><desc>Thirty-six columns, sorted from largest to smallest.</desc>
 <rect width="860" height="380" rx="6" fill="#FFFFFF"/>
-<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Cuánto más chico que FLAC -8, obra por obra</text>
-<text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Ahorro de Junco compacto en cada una de las 36 obras del examen, de mayor a menor.</text>
+<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >How much smaller than FLAC -8, track by track</text>
+<text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco Compact&#x27;s saving on each of the 36 test tracks, from largest to smallest.</text>
 <line x1="62.0" y1="340.0" x2="836.0" y2="340.0" stroke="#868B91" stroke-width="1" />
-<text x="53.0" y="344.0" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0 %</text>
+<text x="53.0" y="344.0" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0%</text>
 <line x1="62.0" y1="251.3" x2="836.0" y2="251.3" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="255.3" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >20 %</text>
+<text x="53.0" y="255.3" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >20%</text>
 <line x1="62.0" y1="162.7" x2="836.0" y2="162.7" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="166.7" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >40 %</text>
+<text x="53.0" y="166.7" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >40%</text>
 <line x1="62.0" y1="74.0" x2="836.0" y2="74.0" stroke="#E4E6E8" stroke-width="1" />
-<text x="53.0" y="78.0" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >60 %</text>
-<path d="M65.0 340.0v-259.0q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v259.0z" fill="#868B91"><title>g21_24_experimental_2: 59,3 %</title></path>
-<path d="M86.5 340.0v-241.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v241.4z" fill="#868B91"><title>g21_24_clasica_2: 55,4 %</title></path>
-<path d="M108.0 340.0v-198.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v198.1z" fill="#868B91"><title>g21_16_hiphop_1: 45,6 %</title></path>
-<path d="M129.5 340.0v-114.0q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v114.0z" fill="#868B91"><title>g21_24_electronica_2: 26,6 %</title></path>
-<path d="M151.0 340.0v-79.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v79.1z" fill="#D9A514"><title>g21_16_clasica_1: 18,8 %</title></path>
-<path d="M172.5 340.0v-64.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v64.3z" fill="#D9A514"><title>g21_16_clasica_2: 15,4 %</title></path>
-<path d="M194.0 340.0v-58.8q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v58.8z" fill="#D9A514"><title>g21_16_campo_2: 14,2 %</title></path>
-<path d="M215.5 340.0v-53.0q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v53.0z" fill="#D9A514"><title>g21_16_electronica_2: 12,9 %</title></path>
-<path d="M237.0 340.0v-50.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v50.6z" fill="#D9A514"><title>g21_24_campo_2: 12,3 %</title></path>
-<path d="M258.5 340.0v-42.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v42.2z" fill="#D9A514"><title>g21_16_pop_2: 10,4 %</title></path>
-<path d="M280.0 340.0v-38.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v38.4z" fill="#D9A514"><title>g21_24_pop_1: 9,6 %</title></path>
-<path d="M301.5 340.0v-36.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v36.3z" fill="#D9A514"><title>g21_24_campo_1: 9,1 %</title></path>
-<path d="M323.0 340.0v-35.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v35.4z" fill="#D9A514"><title>g21_24_folk_2: 8,9 %</title></path>
-<path d="M344.5 340.0v-35.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v35.4z" fill="#D9A514"><title>g21_16_folk_1: 8,9 %</title></path>
-<path d="M366.0 340.0v-35.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v35.1z" fill="#D9A514"><title>g21_16_experimental_2: 8,8 %</title></path>
-<path d="M387.5 340.0v-34.5q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v34.5z" fill="#D9A514"><title>g21_24_clasica_1: 8,7 %</title></path>
-<path d="M409.0 340.0v-33.8q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v33.8z" fill="#D9A514"><title>g21_16_rock_2: 8,5 %</title></path>
-<path d="M430.5 340.0v-31.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v31.3z" fill="#D9A514"><title>g21_16_experimental_1: 8,0 %</title></path>
-<path d="M452.0 340.0v-29.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v29.6z" fill="#D9A514"><title>g21_24_pop_2: 7,6 %</title></path>
-<path d="M473.5 340.0v-27.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v27.1z" fill="#D9A514"><title>g21_16_electronica_1: 7,0 %</title></path>
-<path d="M495.0 340.0v-21.9q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v21.9z" fill="#D9A514"><title>g21_16_jazz_2: 5,8 %</title></path>
-<path d="M516.5 340.0v-20.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v20.1z" fill="#D9A514"><title>g21_24_hiphop_2: 5,4 %</title></path>
-<path d="M538.0 340.0v-17.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v17.2z" fill="#D9A514"><title>g21_16_hiphop_2: 4,8 %</title></path>
-<path d="M559.5 340.0v-16.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v16.6z" fill="#D9A514"><title>g21_24_jazz_1: 4,6 %</title></path>
-<path d="M581.0 340.0v-14.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v14.7z" fill="#D9A514"><title>g21_24_hiphop_1: 4,2 %</title></path>
-<path d="M602.5 340.0v-12.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v12.7z" fill="#D9A514"><title>g21_24_folk_1: 3,8 %</title></path>
-<path d="M624.0 340.0v-9.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v9.7z" fill="#D9A514"><title>g21_24_rock_2: 3,1 %</title></path>
-<path d="M645.5 340.0v-9.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v9.1z" fill="#D9A514"><title>g21_24_jazz_2: 2,9 %</title></path>
-<path d="M667.0 340.0v-8.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v8.7z" fill="#D9A514"><title>g21_16_jazz_1: 2,9 %</title></path>
-<path d="M688.5 340.0v-7.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v7.2z" fill="#D9A514"><title>g21_16_pop_1: 2,5 %</title></path>
-<path d="M710.0 340.0v-6.9q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v6.9z" fill="#D9A514"><title>g21_16_rock_1: 2,5 %</title></path>
-<path d="M731.5 340.0v-5.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v5.6z" fill="#D9A514"><title>g21_16_folk_2: 2,2 %</title></path>
-<path d="M753.0 340.0v-4.9q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v4.9z" fill="#D9A514"><title>g21_24_electronica_1: 2,0 %</title></path>
-<path d="M774.5 340.0v-1.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v1.2z" fill="#D9A514"><title>g21_24_experimental_1: 1,2 %</title></path>
-<path d="M796.0 340.0v-0.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v0.3z" fill="#D9A514"><title>g21_24_rock_1: 1,0 %</title></path>
-<path d="M817.5 340.0v-0.0q0 -1.2 1.2 -1.2h13.0q1.2 0 1.2 1.2v0.0z" fill="#D9A514"><title>g21_16_campo_1: 0,3 %</title></path>
-<text x="156.0" y="89.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >En gris, las cuatro obras muy repetitivas:</text>
-<text x="156.0" y="106.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco encuentra los pasajes iguales y FLAC no los busca.</text>
+<text x="53.0" y="78.0" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >60%</text>
+<path d="M65.0 340.0v-259.0q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v259.0z" fill="#868B91"><title>g21_24_experimental_2: 59.3%</title></path>
+<path d="M86.5 340.0v-241.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v241.4z" fill="#868B91"><title>g21_24_clasica_2: 55.4%</title></path>
+<path d="M108.0 340.0v-198.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v198.1z" fill="#868B91"><title>g21_16_hiphop_1: 45.6%</title></path>
+<path d="M129.5 340.0v-114.0q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v114.0z" fill="#868B91"><title>g21_24_electronica_2: 26.6%</title></path>
+<path d="M151.0 340.0v-79.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v79.1z" fill="#D9A514"><title>g21_16_clasica_1: 18.8%</title></path>
+<path d="M172.5 340.0v-64.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v64.3z" fill="#D9A514"><title>g21_16_clasica_2: 15.4%</title></path>
+<path d="M194.0 340.0v-58.8q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v58.8z" fill="#D9A514"><title>g21_16_campo_2: 14.2%</title></path>
+<path d="M215.5 340.0v-53.0q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v53.0z" fill="#D9A514"><title>g21_16_electronica_2: 12.9%</title></path>
+<path d="M237.0 340.0v-50.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v50.6z" fill="#D9A514"><title>g21_24_campo_2: 12.3%</title></path>
+<path d="M258.5 340.0v-42.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v42.2z" fill="#D9A514"><title>g21_16_pop_2: 10.4%</title></path>
+<path d="M280.0 340.0v-38.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v38.4z" fill="#D9A514"><title>g21_24_pop_1: 9.6%</title></path>
+<path d="M301.5 340.0v-36.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v36.3z" fill="#D9A514"><title>g21_24_campo_1: 9.1%</title></path>
+<path d="M323.0 340.0v-35.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v35.4z" fill="#D9A514"><title>g21_24_folk_2: 8.9%</title></path>
+<path d="M344.5 340.0v-35.4q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v35.4z" fill="#D9A514"><title>g21_16_folk_1: 8.9%</title></path>
+<path d="M366.0 340.0v-35.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v35.1z" fill="#D9A514"><title>g21_16_experimental_2: 8.8%</title></path>
+<path d="M387.5 340.0v-34.5q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v34.5z" fill="#D9A514"><title>g21_24_clasica_1: 8.7%</title></path>
+<path d="M409.0 340.0v-33.8q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v33.8z" fill="#D9A514"><title>g21_16_rock_2: 8.5%</title></path>
+<path d="M430.5 340.0v-31.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v31.3z" fill="#D9A514"><title>g21_16_experimental_1: 8.0%</title></path>
+<path d="M452.0 340.0v-29.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v29.6z" fill="#D9A514"><title>g21_24_pop_2: 7.6%</title></path>
+<path d="M473.5 340.0v-27.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v27.1z" fill="#D9A514"><title>g21_16_electronica_1: 7.0%</title></path>
+<path d="M495.0 340.0v-21.9q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v21.9z" fill="#D9A514"><title>g21_16_jazz_2: 5.8%</title></path>
+<path d="M516.5 340.0v-20.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v20.1z" fill="#D9A514"><title>g21_24_hiphop_2: 5.4%</title></path>
+<path d="M538.0 340.0v-17.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v17.2z" fill="#D9A514"><title>g21_16_hiphop_2: 4.8%</title></path>
+<path d="M559.5 340.0v-16.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v16.6z" fill="#D9A514"><title>g21_24_jazz_1: 4.6%</title></path>
+<path d="M581.0 340.0v-14.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v14.7z" fill="#D9A514"><title>g21_24_hiphop_1: 4.2%</title></path>
+<path d="M602.5 340.0v-12.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v12.7z" fill="#D9A514"><title>g21_24_folk_1: 3.8%</title></path>
+<path d="M624.0 340.0v-9.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v9.7z" fill="#D9A514"><title>g21_24_rock_2: 3.1%</title></path>
+<path d="M645.5 340.0v-9.1q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v9.1z" fill="#D9A514"><title>g21_24_jazz_2: 2.9%</title></path>
+<path d="M667.0 340.0v-8.7q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v8.7z" fill="#D9A514"><title>g21_16_jazz_1: 2.9%</title></path>
+<path d="M688.5 340.0v-7.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v7.2z" fill="#D9A514"><title>g21_16_pop_1: 2.5%</title></path>
+<path d="M710.0 340.0v-6.9q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v6.9z" fill="#D9A514"><title>g21_16_rock_1: 2.5%</title></path>
+<path d="M731.5 340.0v-5.6q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v5.6z" fill="#D9A514"><title>g21_16_folk_2: 2.2%</title></path>
+<path d="M753.0 340.0v-4.9q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v4.9z" fill="#D9A514"><title>g21_24_electronica_1: 2.0%</title></path>
+<path d="M774.5 340.0v-1.2q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v1.2z" fill="#D9A514"><title>g21_24_experimental_1: 1.2%</title></path>
+<path d="M796.0 340.0v-0.3q0 -4.0 4.0 -4.0h7.5q4.0 0 4.0 4.0v0.3z" fill="#D9A514"><title>g21_24_rock_1: 1.0%</title></path>
+<path d="M817.5 340.0v-0.0q0 -1.2 1.2 -1.2h13.0q1.2 0 1.2 1.2v0.0z" fill="#D9A514"><title>g21_16_campo_1: 0.3%</title></path>
+<text x="156.0" y="89.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >In gray, the four very repetitive tracks:</text>
+<text x="156.0" y="106.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco finds the repeated passages, and FLAC does not look for them.</text>
 <line x1="62.0" y1="305.5" x2="836.0" y2="305.5" stroke="#55595E" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="836.0" y="297.5" font-size="12.5" font-weight="400" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >mediana: 7,8 %</text>
-<text x="449.0" y="366.0" font-size="12.5" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Cada columna es una obra</text>
+<text x="836.0" y="297.5" font-size="12.5" font-weight="400" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >median: 7.8%</text>
+<text x="449.0" y="366.0" font-size="12.5" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Each column is one track</text>
 </svg>

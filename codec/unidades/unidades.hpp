@@ -1,4 +1,4 @@
-// Junco por unidades: cada 2048 pares se leen solos, sin nada de lo anterior. Ver docs/UNIDADES.md.
+// Junco por unidades: cada 2048 pares se leen solos, sin nada de lo anterior. Ver docs/FORMAT-UNITS.md.
 #pragma once
 #include "../cola.hpp"
 namespace unidades {

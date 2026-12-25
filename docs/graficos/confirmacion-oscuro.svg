@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-<title>Junco normal contra FLAC -8 en las 45 obras de confirmación</title><desc>En las cinco medidas, todas las obras quedan a la izquierda del empate.</desc>
+<title>Junco normal against FLAC -8 on the 45 confirmation tracks</title><desc>On all five measures, every track falls to the left of the tie.</desc>
 <rect width="860" height="360" rx="6" fill="#0D1117"/>
-<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Las 45 obras de confirmación, una por una</text>
-<text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco normal dividido FLAC -8. Cada punto es una obra; a la izquierda del 1, gana Junco.</text>
+<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >The 45 confirmation tracks, one by one</text>
+<text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco normal divided by FLAC -8. Each dot is a track; to the left of 1, Junco wins.</text>
 <line x1="272.3" y1="76.0" x2="272.3" y2="308.0" stroke="#262C34" stroke-width="1" />
-<text x="272.3" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,4</text>
+<text x="272.3" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.4</text>
 <line x1="424.8" y1="76.0" x2="424.8" y2="308.0" stroke="#262C34" stroke-width="1" />
-<text x="424.8" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,6</text>
+<text x="424.8" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.6</text>
 <line x1="577.3" y1="76.0" x2="577.3" y2="308.0" stroke="#262C34" stroke-width="1" />
-<text x="577.3" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,8</text>
+<text x="577.3" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.8</text>
 <line x1="729.9" y1="76.0" x2="729.9" y2="308.0" stroke="#ECEEF0" stroke-width="1.5" />
-<text x="729.9" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >1, empate</text>
-<text x="840.0" y="76.0" font-size="12" font-weight="400" text-anchor="end" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >promedio</text>
-<text x="182.0" y="110.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Tamaño</text>
+<text x="729.9" y="328.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >1, tie</text>
+<text x="840.0" y="76.0" font-size="12" font-weight="400" text-anchor="end" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >average</text>
+<text x="182.0" y="110.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Size</text>
 <circle cx="670.9" cy="106.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="679.9" cy="106.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="686.8" cy="106.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
@@ -59,8 +59,8 @@
 <circle cx="728.5" cy="106.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="729.1" cy="106.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <line x1="713.5" y1="94.0" x2="713.5" y2="118.0" stroke="#ECEEF0" stroke-width="2.5" />
-<text x="840.0" y="110.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,979</text>
-<text x="182.0" y="154.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Instrucciones al comprimir</text>
+<text x="840.0" y="110.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.979</text>
+<text x="182.0" y="154.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Instructions to encode</text>
 <circle cx="234.7" cy="150.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="237.3" cy="150.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="247.0" cy="150.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
@@ -107,8 +107,8 @@
 <circle cx="354.4" cy="150.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="360.2" cy="150.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <line x1="299.1" y1="138.0" x2="299.1" y2="162.0" stroke="#ECEEF0" stroke-width="2.5" />
-<text x="840.0" y="154.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,435</text>
-<text x="182.0" y="198.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Memoria al comprimir</text>
+<text x="840.0" y="154.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.435</text>
+<text x="182.0" y="198.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Memory to encode</text>
 <circle cx="563.6" cy="194.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="579.3" cy="194.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="583.4" cy="194.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
@@ -155,8 +155,8 @@
 <circle cx="612.1" cy="194.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="612.1" cy="194.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <line x1="598.5" y1="182.0" x2="598.5" y2="206.0" stroke="#ECEEF0" stroke-width="2.5" />
-<text x="840.0" y="198.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,828</text>
-<text x="182.0" y="242.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Instrucciones al leer</text>
+<text x="840.0" y="198.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.828</text>
+<text x="182.0" y="242.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Instructions to decode</text>
 <circle cx="344.0" cy="238.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="359.4" cy="238.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="374.5" cy="238.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
@@ -203,8 +203,8 @@
 <circle cx="558.8" cy="238.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="569.8" cy="238.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <line x1="481.7" y1="226.0" x2="481.7" y2="250.0" stroke="#ECEEF0" stroke-width="2.5" />
-<text x="840.0" y="242.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,675</text>
-<text x="182.0" y="286.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Memoria al leer</text>
+<text x="840.0" y="242.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.675</text>
+<text x="182.0" y="286.0" font-size="13" font-weight="400" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Memory to decode</text>
 <circle cx="572.7" cy="282.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="576.2" cy="282.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="576.2" cy="282.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
@@ -251,6 +251,6 @@
 <circle cx="592.8" cy="282.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <circle cx="592.8" cy="282.0" r="5" fill="#F2C230" fill-opacity="0.45"/>
 <line x1="584.7" y1="270.0" x2="584.7" y2="294.0" stroke="#ECEEF0" stroke-width="2.5" />
-<text x="840.0" y="286.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0,810</text>
-<text x="482.0" y="350.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >La raya marca el promedio</text>
+<text x="840.0" y="286.0" font-size="13" font-weight="600" text-anchor="end" fill="#ECEEF0" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >0.810</text>
+<text x="482.0" y="350.0" font-size="12" font-weight="400" text-anchor="middle" fill="#A6ACB3" stroke="#0D1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >The bar marks the average</text>
 </svg>

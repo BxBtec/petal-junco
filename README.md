@@ -1,159 +1,191 @@
-# Junco
+# Junco, the PETAL audio codec
 
-Junco es un formato de audio **sin pérdida**: guarda la música en un archivo más chico y al leerlo devuelve exactamente las mismas muestras, como FLAC. Este repositorio trae el programa de terminal, una biblioteca en C y un reproductor para macOS. Los archivos llevan la extensión `.petal`.
+Junco is a **lossless** audio format: it stores music in a smaller file and gives back exactly the same samples, like FLAC. It is the current version of PETAL, and its files use the `.petal` extension. This repository contains the command-line program, a C library and a macOS player.
 
-## Resultado
+**Created and directed by [Lautaro Barceló](https://github.com/lauutt).** [Who did what](#credits).
 
-Junco normal contra FLAC en su nivel más alto (`-8`). 1 es empate; menos es mejor para Junco.
+## Petals of the same rose
 
-| Junco / FLAC -8 | Promedio | Peor obra | Obras en que pierde |
+No two petals of a rose are identical, but once you have seen one you can guess most of the next.
+
+Music works that way too. A chorus comes back two or three times. A verse returns with other words over the same harmony. A drum loop repeats for minutes. Each return is a little different, and yet it is recognizably the same thing. FLAC does not use any of this: it predicts each sample from at most the 32 before it, so by the time the chorus returns, it has long forgotten the first one.
+
+On 22 December 2026, Lautaro Barceló turned that image into a research question: if the chorus repeats, why store it twice? Find an "ideal petal", predict each new appearance from it, and store only what changed. The project took its name from there, and musical structure became the backbone of the search for compression methods.
+
+What the measurements said:
+
+- **The idea works where the waveform really repeats.** In the [four most repetitive tracks](docs/MEASUREMENTS.md#against-flac--8) of the final test, the compact format is 27 to 59% smaller than FLAC -8. Recalling earlier passages is one of its building blocks.
+- **Sounding alike is not enough.** Two performances of the same chorus share notes, not samples. In most music, the savings come from better prediction and cheaper coding of the errors.
+- **Looking for petals led to the rest.** The search went through harmonics, octaves, neural networks, fractals and mathematics from other fields. What survived is in this codec; what did not is in the [research log](docs/RESEARCH.md), with the number that ruled it out.
+
+## Then, built for streaming
+
+The first Junco already made smaller files than FLAC, but it was a poor fit for streaming. A passage could quote an earlier one, which quoted another: in the worst track, jumping to a point could mean downloading 102 MB.
+
+So the goal changed: beat FLAC at everything, not just size. The format was redesigned around **units of 2,048 sample pairs, about 46 ms, that can each be decoded on their own**. That is today's default.
+
+| Average bytes to download, 67 tracks | Junco | FLAC -8 | Tracks where Junco needs less |
 |---|---:|---:|---:|
-| Tamaño | **0,979** | 0,999 | 0 de 45 |
-| Instrucciones al comprimir | **0,435** | 0,515 | 0 de 45 |
-| Memoria al comprimir | **0,828** | 0,846 | 0 de 45 |
-| Instrucciones al leer | **0,675** | 0,790 | 0 de 45 |
-| Memoria al leer | **0,810** | 0,820 | 0 de 45 |
+| Start playing | **6,166** | 6,570 | 67 of 67 |
+| Jump to a point | **17,420** | 23,760 | 67 of 67 |
+| Worst jump in each track | **22,409** | 30,184 | 67 of 67 |
 
-Son 45 obras que no se usaron para diseñar esta versión, medidas una sola vez, con la regla escrita antes. Un hilo, Apple M5 Max, FLAC 1.5.0 sin su huella MD5, que le daría más trabajo. Las 45 volvieron exactas.
+There was a price. Independent units cannot quote an earlier chorus, so the default format gives up the petal memory and part of the size advantage. The **compact** format keeps it, for archiving.
+
+These are byte counts, not network tests, and both formats are assumed to know where the target point is. The file has no seek index yet: the reader builds one when it opens the file. That is instant on disk, but streaming over a network still needs the index to be added.
+
+## Results
+
+Junco normal against FLAC at its highest standard level (`-8`). 1 is a tie; lower is better for Junco.
+
+| Junco / FLAC -8 | Average | Worst track | Tracks lost |
+|---|---:|---:|---:|
+| Size | **0.979** | 0.999 | 0 of 45 |
+| Instructions to encode | **0.435** | 0.515 | 0 of 45 |
+| Memory to encode | **0.828** | 0.846 | 0 of 45 |
+| Instructions to decode | **0.675** | 0.790 | 0 of 45 |
+| Memory to decode | **0.810** | 0.820 | 0 of 45 |
+
+These 45 tracks were not used to design this version. They were measured once, with the pass rule written beforehand. One thread, Apple M5 Max, FLAC 1.5.0 without its MD5 fingerprint, which would give it more work. All 45 came back exact.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/graficos/confirmacion-oscuro.svg">
-  <img src="docs/graficos/confirmacion-claro.svg" alt="Las 45 obras en las cinco medidas: todos los puntos quedan del lado de Junco.">
+  <img src="docs/graficos/confirmacion-claro.svg" alt="The 45 tracks on the five measures: every point falls on Junco's side.">
 </picture>
 
-## Estado del arte: qué se puede afirmar
+## State of the art: what can be claimed
 
-**Entre todo lo que medimos, los compresores de este proyecto marcan el estado del arte en tamaño contra velocidad.** Lo sostienen dos comparaciones distintas, una por formato:
+**Among everything we measured, this project's compressors set the state of the art in size against speed.** Two separate comparisons support that, one per format:
 
-1. **Junco por unidades supera a los nueve niveles de FLAC.** Para cada nivel, de `-0` a `-8`, hay un perfil de Junco que da un archivo más chico con menos trabajo, en cada una de 67 obras.
-2. **Junco compacto está en la frontera entre 33 compresores**, con OptimFROG, Monkey's Audio, WavPack, TAK, MPEG-4 ALS y otros. Ninguno de los 29 ajenos es a la vez más chico y más rápido.
+1. **Junco Units beats all nine FLAC levels.** For each level from `-0` to `-8`, some Junco profile produces a smaller file with less work, on every one of 67 tracks.
+2. **Junco Compact is on the frontier of 33 compressors**, including OptimFROG, Monkey's Audio, WavPack, TAK and MPEG-4 ALS. None of the 29 outside ones is both smaller and faster.
 
-El alcance es ése. Falta medir la velocidad de HALAC y de TAK oficial, falta una PC real, y el formato por unidades sólo se comparó con FLAC. No es una afirmación sobre todos los compresores que existen.
+That is the full scope of the claim. The speed of HALAC and of the official TAK has not been measured, neither has speed on a real PC, and the unit format has only been compared with FLAC. This is not a statement about every compressor in existence.
 
-### Frontera 1: Junco por unidades contra FLAC
+### Frontier 1: Junco Units against FLAC
 
-Comprimir más suele costar más trabajo, así que hay que mirar las dos cosas juntas. Un compresor está en la **frontera de Pareto** cuando ningún otro le gana en una sin perder en la otra.
+Better compression usually costs more work, so the two have to be read together. A compressor is on the **Pareto frontier** when no other beats it on one without losing on the other.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/graficos/frontera-unidades-oscuro.svg">
-  <img src="docs/graficos/frontera-unidades-claro.svg" alt="Tamaño contra instrucciones al comprimir. Los cinco perfiles de Junco quedan abajo y a la izquierda de los nueve niveles de FLAC.">
+  <img src="docs/graficos/frontera-unidades-claro.svg" alt="Size against instructions to encode. Junco's five profiles sit below and to the left of FLAC's nine levels.">
 </picture>
 
-| | Tamaño contra FLAC -8 | Instrucciones por par | Ciclos por par |
+| | Size against FLAC -8 | Instructions per pair | Cycles per pair |
 |---|---:|---:|---:|
-| Junco mínimo | +2,60 % | 100 | 30 |
-| Junco rápido | +0,17 % | 114 | 34 |
-| Junco medio | −1,25 % | 159 | 45 |
-| **Junco normal** | **−1,88 %** | **329** | **85** |
-| Junco fuerte | −2,03 % | 500 | 130 |
-| FLAC -0 | +10,22 % | 168 | 57 |
-| FLAC -5 | +1,05 % | 283 | 82 |
+| Junco `minimo` | +2.60% | 100 | 30 |
+| Junco `rapido` | +0.17% | 114 | 34 |
+| Junco `medio` | −1.25% | 159 | 45 |
+| **Junco `normal`** | **−1.88%** | **329** | **85** |
+| Junco `fuerte` | −2.03% | 500 | 130 |
+| FLAC -0 | +10.22% | 168 | 57 |
+| FLAC -5 | +1.05% | 283 | 82 |
 | FLAC -8 | 0 | 786 | 209 |
 
-Un par es una muestra izquierda y una derecha. Son las 67 obras de desarrollo, las mismas con las que se ajustó Junco. La ventaja se mantiene sin SIMD, las instrucciones que procesan varios números a la vez.
+A pair is one left and one right sample. These are the 67 development tracks, the same ones Junco was tuned on. The advantage holds without SIMD, the instructions that process several numbers at once.
 
-### Frontera 2: los 33 compresores
+### Frontier 2: the 33 compressors
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/graficos/frontera-comprimir-oscuro.svg">
-  <img src="docs/graficos/frontera-comprimir-claro.svg" alt="Tamaño contra tiempo al comprimir, 33 compresores. En el borde de abajo a la izquierda están Junco 1, Junco compacto, Compacto fuerte y Arco 1.">
+  <img src="docs/graficos/frontera-comprimir-claro.svg" alt="Size against encoding time, 33 compressors. Junco 1, Junco Compact, Compact Strong and Arco 1 form the lower-left edge.">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/graficos/frontera-leer-oscuro.svg">
-  <img src="docs/graficos/frontera-leer-claro.svg" alt="Tamaño contra tiempo al leer, 33 compresores. Los tres Junco empatan en tiempo y Arco 1 es más chico y más lento.">
+  <img src="docs/graficos/frontera-leer-claro.svg" alt="Size against decoding time, 33 compressors. The three Juncos tie on time; Arco 1 is smaller and slower.">
 </picture>
 
-| | Tamaño, % del WAV | Comprimir 1 hora | Leer 1 hora |
+| | Size, % of WAV | Encode 1 hour | Decode 1 hour |
 |---|---:|---:|---:|
-| **Junco compacto** | **52,40 %** | **3,0 s** | **1,2 s** |
-| Junco compacto fuerte | 52,21 % | 5,4 s | 1,2 s |
-| Arco 1, del laboratorio | 51,53 % | 25,1 s | 2,5 s |
-| OptimFROG 10 | 52,78 % | 227,1 s | 136,1 s |
-| FLAC -8 | 55,70 % | 7,0 s | 2,8 s |
-| FLAC -5 | 56,23 % | 3,2 s | 2,8 s |
-| TTA | 59,14 % | 2,9 s | 2,1 s |
+| **Junco Compact** | **52.40%** | **3.0 s** | **1.2 s** |
+| Junco Compact Strong | 52.21% | 5.4 s | 1.2 s |
+| Arco 1, laboratory codec | 51.53% | 25.1 s | 2.5 s |
+| OptimFROG 10 | 52.78% | 227.1 s | 136.1 s |
+| FLAC -8 | 55.70% | 7.0 s | 2.8 s |
+| FLAC -5 | 56.23% | 3.2 s | 2.8 s |
+| TTA | 59.14% | 2.9 s | 2.1 s |
 
-Son 32 obras de un examen de 36: quedan afuera cuatro muy repetitivas que favorecen a Junco. Con las 36 la frontera es la misma. Este FLAC sí calcula MD5; sin eso, Junco compacto tarda 0,48 de FLAC -8 al comprimir y 0,66 al leer.
+These are 32 of the 36 tracks in the test: four very repetitive ones that favor Junco are left out. The frontier is the same with all 36. This FLAC does compute MD5; without it, Junco Compact takes 0.48 of FLAC -8's time to encode and 0.66 to decode.
 
-**Las dos fronteras no se mezclan:** usan otras obras y otra medida de costo. La tabla completa está en [docs/MEDICIONES.md](docs/MEDICIONES.md).
+**The two frontiers cannot be combined:** they use different tracks and a different measure of cost. The full table is in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
-## Dos formatos, un programa
+## Two formats, one program
 
-| | Por unidades | Compacto |
+| | Units | Compact |
 |---|---|---|
-| Perfiles | `minimo`, `rapido`, `medio`, **`normal`**, `fuerte` | `compacto`, `compacto-fuerte` |
-| Tamaño contra FLAC -8, 67 obras | 1,88 % menos (normal) | **6,86 % menos** (compacto) |
-| Saltar a un punto: datos que hay que leer | **17 KB** (FLAC: 24) | cerca de 262 KB |
-| Memoria al comprimir | cerca de 2 MiB | hasta 28 MiB |
-| Un byte dañado afecta a | 2.048 pares, 0,05 s | un grupo de 6 s y los que lo citan |
-| Conviene para | uso general, saltos, red | archivar ocupando lo mínimo |
+| Profiles | `minimo`, `rapido`, `medio`, **`normal`**, `fuerte` | `compacto`, `compacto-fuerte` |
+| Size against FLAC -8, 67 tracks | 1.88% smaller (normal) | **6.86% smaller** (compacto) |
+| Data needed to jump to a point | **17 KB** (FLAC: 24) | about 262 KB |
+| Memory to encode | about 2 MiB | up to 28 MiB |
+| A damaged byte affects | 2,048 pairs, 0.05 s | a 6 s group and those that quote it |
+| Best for | general use, seeking, streaming | archiving in the least space |
 
-**Normal** es el predeterminado porque le gana a FLAC en todo lo de la primera tabla. A cambio ocupa 5,35 % más que compacto en total. La mitad de las obras pierde menos de 1,8 %; las de bucles, hasta 75 %, porque compacto puede citar un pasaje anterior y las unidades no.
+Profile names are in Spanish, as typed on the command line: *minimum*, *fast*, *medium*, *normal*, *strong*, *compact* and *compact-strong*.
 
-El programa, la biblioteca y el reproductor reconocen solos los dos.
+**Normal** is the default because it beats FLAC on everything in the results table. In exchange, it takes 5.35% more space than compact overall. Half the tracks lose less than 1.8%; loop-based ones lose up to 75%, because compact can quote an earlier passage and units cannot.
 
-## Cómo se llegó
+The program, the library and the player recognize both formats on their own.
 
-1. **Junco 1.** Diecinueve generaciones de pruebas. Las primeras apostaban a osciladores y redes neuronales, y casi todo el ahorro venía de otro lado: predecir cada muestra con las anteriores, buscar pasajes repetidos y escribir los errores con un codificador muy rápido.
-2. **Junco compacto.** El mismo formato con un compresor que decide mejor. En un examen con obras nuevas cumplió siete requisitos y entró en la frontera de los 33. El octavo, leer rápido sin SIMD, se retiró porque estaba mal medido.
-3. **Junco por unidades.** Compacto perdía contra FLAC al abrir, al saltar y en memoria. Se rediseñó todo en unidades de 2.048 pares que se leen solas, gastando parte de la ventaja de tamaño para ganar en lo demás.
+## How it got here
 
-Lo que se probó y quedó afuera, con el número que lo decidió, está en [docs/INVESTIGACION.md](docs/INVESTIGACION.md).
+1. **Junco 1.** Nineteen generations of experiments. The first ones bet on oscillators and neural networks, and almost all the savings came from elsewhere: predicting each sample from the previous ones, finding repeated passages, and writing the errors with a very fast coder.
+2. **Junco Compact.** The same format, with an encoder that makes better decisions. On new tracks it met seven requirements and joined the frontier of the 33. The eighth, fast decoding without SIMD, was withdrawn because it had been measured incorrectly.
+3. **Junco Units.** Compact lost to FLAC on opening, seeking and memory. Everything was redesigned around independent units, spending part of the size advantage to win on the rest.
 
-## Uso
+## Usage
 
-### Terminal
+### Command line
 
-Hace falta un compilador de C++20 y `make`. No hay otras dependencias.
+You need a C++20 compiler and `make`. There are no other dependencies. Commands and messages are in Spanish.
 
 ```sh
-make                                              # deja construido/junco
+make                                              # builds construido/junco
 
-construido/junco tema.wav tema.petal              # comprime con el perfil normal
-construido/junco compacto tema.wav tema.petal     # más chico; saltar cuesta más
-construido/junco leer tema.petal vuelta.wav       # recupera el audio
-construido/junco info tema.petal                  # formato, tamaño y etiquetas
-construido/junco comprobar tema.petal             # lee todo y verifica la integridad
+construido/junco song.wav song.petal              # encode with the normal profile
+construido/junco compacto song.wav song.petal     # smaller; seeking costs more
+construido/junco leer song.petal back.wav         # decode ("leer" = read)
+construido/junco info song.petal                  # format, size and tags
+construido/junco comprobar song.petal             # read everything and check integrity
 
-construido/junco etiquetar tema.petal TITLE="Título" ARTIST="Artista" COVER=@tapa.jpg
-construido/junco etiquetar tema.petal             # quita las etiquetas
+construido/junco etiquetar song.petal TITLE="Title" ARTIST="Artist" COVER=@cover.jpg
+construido/junco etiquetar song.petal             # remove the tags
 ```
 
-El archivo de destino no puede existir. Comprimir y leer aceptan al final la cantidad de hilos, de 1 a 32: sólo acelera los compactos, y el archivo sale igual con cualquiera.
+The destination file must not exist. Encoding and decoding accept a thread count from 1 to 32 as the last argument. It only speeds up the compact profiles, and the file is the same with any count.
 
-### Reproductor
+### Player
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/reproductor-oscuro.png">
-  <img src="docs/reproductor-claro.png" width="760" alt="Reproductor de Junco: a la izquierda un disco con la tapa en el centro y un brazo; a la derecha el título, las bandas y los controles; abajo, la lista.">
+  <img src="docs/reproductor-claro.png" width="760" alt="The Junco player: on the left, a record with the cover art at its center and a tonearm; on the right, the title, the frequency bands and the controls; below, the playlist.">
 </picture>
 
-App nativa para macOS 14 o posterior. Arrastrás archivos o carpetas y empieza a sonar.
+A native app for macOS 14 or later, with its interface in Spanish. Drag in files or folders and it starts playing.
 
 ```sh
-make abrir      # la compila y la abre
-make instalar   # la instala
+make abrir      # build and open it
+make instalar   # install it
 ```
 
-- **El disco no gira.** El surco está dibujado con el volumen real de la obra y el brazo marca por dónde va. Un clic en el surco salta a ese punto; un clic en el centro reproduce o pausa.
-- **Cuatro gráficos:** bandas por tercio de octava, curva del espectro con su promedio, mapa de la obra entera (también se toca para saltar) y estéreo. Los niveles de cada canal están siempre a la vista.
-- **Lista de reproducción** con búsqueda, azar, repetición y M3U. Pasa de una obra a otra sin huecos cuando comparten frecuencia. Reproduce los dos formatos `.petal`, y también FLAC, WAV, AIFF, ALAC, AAC y MP3.
-- **Conversor por lotes** de WAV, FLAC, AIFF y ALAC a `.petal`, con perfil normal, fuerte o compacto. Conserva etiquetas y tapa, compara el resultado con el original muestra por muestra y nunca borra ni pisa archivos.
-- **Aspecto** claro u oscuro, según el sistema.
+- **The record does not spin.** The groove is drawn from the track's real volume, and the arm shows where you are. Click the groove to jump there; click the center to play or pause.
+- **Four displays:** third-octave bands, spectrum curve with its average, a map of the whole track (also clickable) and stereo. Each channel's level is always visible.
+- **Playlist** with search, shuffle, repeat and M3U. Playback is gapless between tracks that share a sample rate. It plays both `.petal` formats, plus FLAC, WAV, AIFF, ALAC, AAC and MP3.
+- **Batch converter** from WAV, FLAC, AIFF and ALAC to `.petal`, using the normal, strong or compact profile. It keeps tags and cover art, compares the result with the original sample by sample, and never deletes or overwrites files.
+- **Light or dark** appearance, following the system.
 
-| Tecla | Acción |
+| Key | Action |
 |---|---|
-| Z X C V B | Anterior, reproducir, pausa, detener, siguiente (las de Winamp) |
-| S, R | Azar, repetir |
-| J, L | Buscar en la lista, agregar archivos |
-| 1 a 4 | Cambiar de gráfico |
+| Z X C V B | Previous, play, pause, stop, next (as in Winamp) |
+| S, R | Shuffle, repeat |
+| J, L | Search the playlist, add files |
+| 1 to 4 | Switch display |
 
-La app se firma en tu máquina y no está notarizada por Apple. Si la copiás a otra Mac, el sistema va a pedir una autorización para abrirla.
+The app is signed on your machine and is not notarized by Apple. If you copy it to another Mac, the system will ask for permission to open it.
 
-### Biblioteca C
+### C library
 
-`make` deja también `construido/libjunco.a`. La interfaz completa está en [codec/junco.h](codec/junco.h).
+`make` also builds `construido/libjunco.a`. The full interface is in [codec/junco.h](codec/junco.h).
 
 ```c
 #include <stdio.h>
@@ -161,7 +193,7 @@ La app se firma en tu máquina y no está notarizada por Apple. Si la copiás a 
 
 int main(void) {
     char error[JUNCO_ERROR];
-    if (!junco_comprimir("tema.wav", "tema.petal", "normal", 1, error)) {
+    if (!junco_comprimir("song.wav", "song.petal", "normal", 1, error)) {
         fprintf(stderr, "%s\n", error);
         return 1;
     }
@@ -170,54 +202,75 @@ int main(void) {
 ```
 
 ```sh
-cc -Icodec -c ejemplo.c && c++ ejemplo.o construido/libjunco.a -pthread -o ejemplo
+cc -Icodec -c example.c && c++ example.o construido/libjunco.a -pthread -o example
 ```
 
-También se puede abrir un `.petal` de cualquiera de los dos formatos, saltar a cualquier punto y leer por partes sin descomprimirlo entero. Un mismo lector no se usa desde dos hilos a la vez.
+You can also open a `.petal` in either format, jump to any point and read it in parts without decoding the whole file. A single reader must not be used from two threads at once.
 
-## Qué hay en el repositorio
+## What is in the repository
 
-| Carpeta | Contenido |
+Folder and source names are in Spanish.
+
+| Folder | Contents |
 |---|---|
-| [codec/](codec) | Programa de terminal y biblioteca. `unidades/` es el formato por unidades y `nucleo/`, el compacto |
-| [app/](app) | Reproductor y conversor para macOS |
-| [docs/](docs) | Explicación, especificaciones, mediciones, investigación y gráficos |
-| [datos/](datos) | Resultados en CSV, obra por obra |
-| [herramientas/](herramientas) | `graficos.py` rehace los gráficos y las tablas; `lector_referencia.py` lee los dos formatos en Python, sin usar el códec |
-| [pruebas/](pruebas) | Pruebas del códec, archivos dañados y huellas de referencia |
+| [codec/](codec) | Command-line program and library. `unidades/` is the unit format and `nucleo/` the compact one |
+| [app/](app) | macOS player and converter |
+| [docs/](docs) | Explanation, specifications, measurements, research and charts |
+| [datos/](datos) | Data: results as CSV, track by track |
+| [herramientas/](herramientas) | Tools: `graficos.py` rebuilds the charts and tables; `lector_referencia.py` reads both formats in Python, without using the codec |
+| [pruebas/](pruebas) | Tests for the codec, damaged files and reference fingerprints |
 
-`make graficos` rehace los gráficos desde `datos/` con Python 3, sin instalar nada.
+`make graficos` rebuilds the charts from `datos/` with Python 3, with nothing to install.
 
-## Pruebas
+## Tests
 
 ```sh
-make probar          # ida y vuelta, biblioteca, programa y archivos dañados; dos minutos
-make probar-formato  # el lector en Python contra el de C++, con señales sintéticas
-make probar-app      # el reproductor, en silencio (abre la ventana)
-make probar-rutas    # la variante sin SIMD y cada nivel de x86; unos seis minutos
-make fuzz            # daño al azar durante SEGUNDOS=900
+make probar          # round trips, library, program and damaged files; two minutes
+make probar-formato  # the Python reader against the C++ one, on synthetic signals
+make probar-app      # the player, silently (opens the window)
+make probar-rutas    # the non-SIMD build and each x86 level; about six minutes
+make fuzz            # random damage for SEGUNDOS=900 seconds
 ```
 
-Todas pasaron en esta versión, salvo `fuzz`, que se corrió con la anterior: 348.566 archivos dañados a propósito y ninguno rompió a los lectores. Hay una configuración de integración continua para GitHub que todavía no se ejecutó allí.
+On the development Mac, all of them passed for this version except `fuzz`, which was run on the previous one: 348,566 deliberately damaged files, and none broke the readers.
 
-## Límites
+On GitHub's x86-64 Linux machines, the first run gave a mixed result:
 
-- **Solo estéreo** de 16 o 24 bits, entre 8 y 384 kHz. Mono y multicanal no están.
-- **No se probó en una PC real.** Traducido por Rosetta, Junco por unidades pierde contra FLAC `-0`, `-1` y `-2` en parte de las obras. Windows, Linux y g++ no se probaron.
-- **Las cifras de la primera tabla son del programa del laboratorio.** El de este repositorio escribió los mismos bytes en las seis obras comparadas, con entre 0 y 3 % más de instrucciones. En memoria la ventaja se achica: 2,1 a 2,3 MiB al comprimir contra 2,3 a 2,4 de FLAC, y **casi un empate al leer** (1,95 a 2,00 contra 2,00 a 2,03).
-- **Compacto no tiene una medición válida sin SIMD.** Las que había favorecían a Junco por un error de compilación y [se retiraron](docs/MEDICIONES.md#con-y-sin-simd).
-- **Hay casos en que FLAC ocupa menos:** silencio, valores constantes, ruido puro, algunos tonos de 24 bits y clips muy cortos.
-- **Las 45 obras de confirmación** no se usaron para elegir esta versión, pero sí habían servido para otra variante de Junco.
-- **Es un formato joven,** con pocos programas que lo abran. Conviene conservar los originales.
-- La música medida es de colecciones con licencia libre o propias. Otra puede dar otro ahorro.
+- **clang:** everything passed, including the non-SIMD, SSE2, SSE4.1 and AVX2 builds.
+- **g++:** round trips and damaged files passed, but 24-bit compact files were not byte-identical to the reference, so the check fails. The audio still comes back exact.
+- **macOS:** the job was canceled without running any step.
 
-## Para seguir leyendo
+## Limits
 
-- [Cómo funciona](docs/COMO-FUNCIONA.md): los dos algoritmos, sin suponer conocimientos previos.
-- [Mediciones](docs/MEDICIONES.md): protocolos, los 33 compresores, los nueve niveles de FLAC, memoria e incertidumbre.
-- [Investigación](docs/INVESTIGACION.md): las ideas adoptadas y las descartadas.
-- Especificaciones: [por unidades](docs/UNIDADES.md) y [compacto](docs/FORMATO.md).
+- **Stereo only**, 16 or 24 bits, 8 to 384 kHz. No mono or multichannel.
+- **Speed has not been measured on a real PC.** Under Rosetta translation, Junco Units loses to FLAC `-0`, `-1` and `-2` on some tracks. Windows is untested.
+- **The figures in the results table come from the laboratory program.** The one in this repository wrote the same bytes on the six tracks compared, with 0 to 3% more instructions. The memory advantage shrinks: 2.1 to 2.3 MiB to encode against FLAC's 2.3 to 2.4, and **nearly a tie to decode** (1.95 to 2.00 against 2.00 to 2.03).
+- **Compact has no valid non-SIMD measurement.** The earlier ones favored Junco because of a build error and [were withdrawn](docs/MEASUREMENTS.md#with-and-without-simd).
+- **FLAC is smaller in some cases:** silence, constant values, pure noise, some 24-bit tones and very short clips.
+- **The 45 confirmation tracks** were not used to choose this version, but they had already been used to test another Junco variant.
+- **It is a young format,** and few programs open it. Keep your originals.
+- The music measured comes from freely licensed or personal collections. Other music may give different savings.
 
-## Licencia
+## Further reading
 
-[MIT](LICENSE). El repositorio incluye zlib 1.2.12, con su propia licencia, en [codec/zlib/](codec/zlib). Las obras del examen no se redistribuyen: [datos/manifiesto.csv](datos/manifiesto.csv) indica de dónde bajarlas y bajo qué licencia.
+- [How it works](docs/HOW-IT-WORKS.md): both algorithms, with no prior knowledge assumed.
+- [Measurements](docs/MEASUREMENTS.md): protocols, the 33 compressors, the nine FLAC levels, memory and uncertainty.
+- [Research](docs/RESEARCH.md): the ideas adopted and the ones ruled out.
+- Specifications: [units](docs/FORMAT-UNITS.md) and [compact](docs/FORMAT-COMPACT.md).
+
+## Credits
+
+**[Lautaro Barceló](https://github.com/lauutt)** conceived PETAL and directed the research from the first hypothesis to this release:
+
+- **The founding idea and the name:** the petals, and musical repetition as the basis for compression.
+- **The goals:** compete on the Pareto frontier rather than on size alone, keep the decoder light, make the format suit streaming, and beat FLAC on every technical measure.
+- **The lines of research,** including looking outside audio for ideas. Three that Lautaro asked to explore led to parts of the compact encoder: [fractals, JEPA and Chinese mathematics](docs/RESEARCH.md#where-each-one-came-from).
+- **The decisions:** what to pursue, what to drop as too niche, how to trade size against speed, and which profile became the default.
+
+AI agents working under that direction wrote the code, ran the experiments and drafted the documentation.
+
+If you use or discuss this work, please credit Lautaro Barceló and link to this repository. GitHub's "Cite this repository" button has the reference.
+
+## License
+
+[MIT](LICENSE), copyright BxBtec. The repository includes zlib 1.2.12, under its own license, in [codec/zlib/](codec/zlib). The test tracks are not redistributed: [datos/manifiesto.csv](datos/manifiesto.csv) lists where to download them and under which license.

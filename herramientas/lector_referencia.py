@@ -4,8 +4,8 @@
 Uso: lector_referencia.py [--bitacora] [--etiquetas] entrada.petal salida.wav
      lector_referencia.py --verificar construido/junco obra.wav [otra.wav …]
 
-Lee los dos formatos: el compacto, en este archivo y a partir de docs/FORMATO.md,
-y el de unidades, en lector_unidades.py y a partir de docs/UNIDADES.md. No comparte
+Lee los dos formatos: el compacto, en este archivo y a partir de docs/FORMAT-COMPACT.md,
+y el de unidades, en lector_unidades.py y a partir de docs/FORMAT-UNITS.md. No comparte
 código con el códec en C++. Cada sección cita el apartado (§) que implementa. Busca claridad, no
 velocidad. Sólo usa la biblioteca estándar.
 

@@ -1,17 +1,17 @@
 codec,nombre,propio,version,opciones,rondas
-arco1,Arco 1,1,laboratorio propio,perfil propio,1
-fuerte,Compacto fuerte,1,laboratorio propio,fuerte,7
-normal,Junco compacto,1,laboratorio propio,normal,7
-junco,Junco 1,1,laboratorio propio,Junco 1 (rapido),7
-ofr10,OptimFROG 10,0,"OptimFROG 5.100, x86-64 con Rosetta",--preset 10,1
-ofr6,OptimFROG 6,0,"OptimFROG 5.100, x86-64 con Rosetta",--preset 6,1
+arco1,Arco 1,1,own laboratory,own profile,1
+fuerte,Compact Strong,1,own laboratory,fuerte,7
+normal,Junco Compact,1,own laboratory,normal,7
+junco,Junco 1,1,own laboratory,Junco 1 (rapido),7
+ofr10,OptimFROG 10,0,"OptimFROG 5.100, x86-64 under Rosetta",--preset 10,1
+ofr6,OptimFROG 6,0,"OptimFROG 5.100, x86-64 under Rosetta",--preset 6,1
 takx2,TAK-X 2,0,TAKX 2.11.1,-e -takx -p2 -tn1,1
 tola_archive,Tola archive,0,TOLA 1.2.2,--threads 1 --padding 0 --archive,1
 tola,Tola,0,TOLA 1.2.2,--threads 1 --padding 0,7
-ofr2,OptimFROG 2,0,"OptimFROG 5.100, x86-64 con Rosetta",--preset 2,1
-tola_fast,Tola rápida,0,TOLA 1.2.2,--threads 1 --padding 0 --fast,7
+ofr2,OptimFROG 2,0,"OptimFROG 5.100, x86-64 under Rosetta",--preset 2,1
+tola_fast,Tola fast,0,TOLA 1.2.2,--threads 1 --padding 0 --fast,7
 als_b,MPEG-4 ALS b,0,MPEG-4 ALS RM23,-b -l -o32 -g3,1
-tak0,TAK 0 (TAKX),0,"TAKX 2.11.1, formato TAK",-e -tak -p0 -tn1,1
+tak0,TAK 0 (TAKX),0,"TAKX 2.11.1, TAK format",-e -tak -p0 -tn1,1
 als_z3,MPEG-4 ALS z3,0,MPEG-4 ALS RM23,-z3,1
 wavpack_hhx6,WavPack -hhx6,0,WavPack 5.9.0,--no-threads -hh -x6,1
 flaco10,flaco -10,0,flaco 0.1.1,-10 --no-padding --no-seektable -j 1,1
