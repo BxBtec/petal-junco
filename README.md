@@ -4,6 +4,19 @@ Junco is a **lossless** audio format: it stores music in a smaller file and give
 
 **Created and directed by [Lautaro Barceló](https://github.com/lauutt).** [Who did what](#credits).
 
+## Two versions
+
+| | Junco Units | Junco Compact |
+|---|---|---|
+| **In one line** | The rose without its petals: only the optimizations | The original idea: one petal predicts the next |
+| **Uses musical repetition** | No | **Yes** |
+| **Best for** | Everyday listening, seeking, streaming | Archiving in the least space |
+| **Size against FLAC -8**, 67 development tracks | 1.88% smaller | **6.86% smaller** |
+| **Data to jump to a point** | **17 KB** | about 262 KB |
+| **How to choose it** | Default, profile `normal` | Profile `compacto` |
+
+Both are lossless, share the `.petal` extension and open with the same program. The [full comparison](#two-formats-one-program) is below.
+
 ## Petals of the same rose
 
 No two petals of a rose are identical, but once you have seen one you can guess most of the next.
@@ -18,11 +31,13 @@ What the measurements said:
 - **Sounding alike is not enough.** Two performances of the same chorus share notes, not samples. In most music, the savings come from better prediction and cheaper coding of the errors.
 - **Looking for petals led to the rest.** The search went through harmonics, octaves, neural networks, fractals and mathematics from other fields. What survived is in this codec; what did not is in the [research log](docs/RESEARCH.md), with the number that ruled it out.
 
-## Then, built for streaming
+## Then, we pulled off the petals
 
-The first Junco already made smaller files than FLAC, but it was a poor fit for streaming. A passage could quote an earlier one, which quoted another: in the worst track, jumping to a point could mean downloading 102 MB.
+One idea, the petals, had led to much smaller files. But it made them a poor fit for streaming. A passage could quote an earlier one, which quoted another: in the worst track, jumping to a point could mean downloading 102 MB.
 
-So the goal changed: beat FLAC at everything, not just size. The format was redesigned around **units of 2,048 sample pairs, about 46 ms, that can each be decoded on their own**. That is today's default.
+So the goal changed: beat FLAC at everything, not just size. And, like someone plucking a rose, we took the petals off one by one, until only what had grown around them was left: the better predictions, the cheaper way of writing the errors, all the optimizations found along the way. Even without its petals, it still made smaller files than FLAC.
+
+The format was rebuilt around **units of 2,048 sample pairs, about 46 ms, that can each be decoded on their own**. This is **Junco Units**, today's default.
 
 | Average bytes to download, 67 tracks | Junco | FLAC -8 | Tracks where Junco needs less |
 |---|---:|---:|---:|
@@ -30,13 +45,15 @@ So the goal changed: beat FLAC at everything, not just size. The format was rede
 | Jump to a point | **17,420** | 23,760 | 67 of 67 |
 | Worst jump in each track | **22,409** | 30,184 | 67 of 67 |
 
-There was a price. Independent units cannot quote an earlier chorus, so the default format gives up the petal memory and part of the size advantage. The **compact** format keeps it, for archiving.
-
 These are byte counts, not network tests, and both formats are assumed to know where the target point is. The file has no seek index yet: the reader builds one when it opens the file. That is instant on disk, but streaming over a network still needs the index to be added.
 
-## Results
+There was a price: without petals, the default format gives up part of the size advantage.
 
-Junco normal against FLAC at its highest standard level (`-8`). 1 is a tie; lower is better for Junco.
+**The rose is still there, though.** **Junco Compact** is the version that carries the original idea: one petal resembles another, so when a passage comes back, it is predicted from an earlier one and only the difference is stored. Seeking costs more, but the files are smaller: 6.86% below FLAC -8 on the 67 development tracks, against 1.88% for the default, and far more in loop-based music. It is the one to choose for archiving.
+
+## Results: Junco Units
+
+Junco Units, with its `normal` profile, against FLAC at its highest standard level (`-8`). 1 is a tie; lower is better for Junco.
 
 | Junco / FLAC -8 | Average | Worst track | Tracks lost |
 |---|---:|---:|---:|
@@ -112,7 +129,7 @@ These are 32 of the 36 tracks in the test: four very repetitive ones that favor 
 
 ## Two formats, one program
 
-| | Units | Compact |
+| | Junco Units | Junco Compact |
 |---|---|---|
 | Profiles | `minimo`, `rapido`, `medio`, **`normal`**, `fuerte` | `compacto`, `compacto-fuerte` |
 | Size against FLAC -8, 67 tracks | 1.88% smaller (normal) | **6.86% smaller** (compacto) |
