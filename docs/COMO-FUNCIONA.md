@@ -1,12 +1,42 @@
 # Cómo funciona Junco
 
-Este documento explica el algoritmo sin suponer conocimientos previos. La disposición exacta de los bytes está en [FORMATO.md](FORMATO.md). Entre paréntesis figura el archivo de `codec/nucleo/` donde está cada parte.
+Este documento explica los dos formatos sin suponer conocimientos previos. La disposición exacta de los bytes está en [UNIDADES.md](UNIDADES.md) y [FORMATO.md](FORMATO.md).
 
 ## La idea en un párrafo
 
 El audio digital es una lista de números: 44.100 por segundo y por canal en un CD. Cada número se llama **muestra**, y una muestra izquierda con su derecha forman un **par**. La música cambia de a poco, así que cada muestra se puede adivinar bastante bien a partir de las anteriores. Junco guarda las instrucciones para adivinar y, después, los errores. Como los errores son números mucho más chicos que las muestras, ocupan menos. El lector hace la misma adivinanza, le suma el error guardado y obtiene la muestra original, exacta.
 
 Casi todo el archivo son esos errores: el 99,6 % en Junco 1. Achicarlos es el trabajo.
+
+## Junco por unidades
+
+Es el formato predeterminado, el de los perfiles `minimo` a `fuerte`. El código está en `codec/unidades/`.
+
+```
+WAV → unidades de 2.048 pares → dos canales → predicción → cruce → rANS → .petal
+```
+
+**Unidades que se leen solas.** La obra se corta cada 2.048 pares, unos 46 milisegundos. Cada unidad trae todo lo necesario: para saltar a un punto alcanza con leer la que lo contiene. El precio es que cada una tiene que explicar de nuevo cómo predecir, y que no puede citar un pasaje anterior.
+
+**Dos canales.** Se guarda la combinación que ocupe menos: izquierda y derecha, centro y diferencia, o un canal y la diferencia.
+
+**Predicción.** Cada muestra se estima con una suma de las anteriores, multiplicadas por coeficientes; el formato admite hasta 48. La unidad se puede partir en mitades, hasta tramos de 512, si a cada parte le conviene un predictor distinto. Cada coeficiente se guarda como uno de 85 valores posibles con tablas que ya conocen cuáles son frecuentes, así que explicar el predictor cuesta poco.
+
+**Un arranque sin historia.** La primera muestra no tiene de dónde predecirse, la segunda tiene una sola anterior, y así. En vez de guardarlas enteras, se usa un predictor que crece de a un coeficiente.
+
+**Cruce.** Un filtro corto, de hasta 17 coeficientes, descuenta del error de un canal lo que se parece al del otro.
+
+**Escribir los errores.** Se usa rANS, que gasta pocos bits en lo frecuente y muchos en lo raro. Cuatro estados avanzan a la vez para aprovechar el procesador. Al terminar, el espacio que sobra en esos estados se usa para guardar los demás datos de la unidad: por eso la cabeza ocupa tan poco.
+
+**Por qué cuesta poco comprimir.** El compresor calcula una vez las estadísticas de la señal, con números enteros, y decide todo a partir de ellas en vez de probar cada opción. Los perfiles se diferencian en cuántas opciones comparan. Hay además un tope de trabajo para el lector: unos 24 coeficientes por muestra.
+
+**Memoria.** Se trabaja con una unidad por vez, así que el uso no depende del largo de la obra.
+
+Lo que sigue explica el formato compacto. Varias piezas son las mismas.
+
+## Junco compacto
+
+Es el de los perfiles `compacto` y `compacto-fuerte`. Entre paréntesis figura el archivo de `codec/nucleo/` donde está cada parte.
 
 ```
 WAV → grupos → escalas de amplitud → pasajes repetidos → centro y diferencia
@@ -95,7 +125,7 @@ Dos procesadores pueden redondear distinto una misma cuenta con decimales. Eso n
 - El compilador tiene prohibido fusionar multiplicaciones con sumas (`-ffp-contract=off`).
 - zlib, que comprime la descripción de los pasajes repetidos, va incluida en una versión fija.
 
-Las tres variantes —NEON para ARM, SSE2 para x86 y una sin instrucciones especiales— escribieron el mismo archivo en las 67 obras de desarrollo. SSE2 se probó con Rosetta, no en una PC. El costo fue un 14 % más de tiempo al comprimir en la Mac.
+Las tres variantes —NEON para ARM, SSE2 para x86 y una sin instrucciones especiales— escribieron el mismo archivo en las 67 obras de desarrollo. La última se compiló en la Mac con partes de NEON; sin ellas se probó con señales sintéticas y Rosetta. SSE2 se probó con Rosetta, no en una PC. El costo fue un 14 % más de tiempo al comprimir en la Mac.
 
 ## Por qué usa poca memoria
 
@@ -104,13 +134,13 @@ La primera versión cargaba la obra entera, por si un pasaje se repetía: hasta 
 1. En la primera junta los votos de repetición, que ocupan poco.
 2. En la segunda comprime grupo por grupo y vuelve a leer del WAV solo los pasajes que necesita. Una memoria de unos 3 MiB evita releer los más usados.
 
-Al final comprueba que las dos pasadas hayan leído lo mismo, por si alguien modificó el archivo en el medio. El máximo bajó a 26 MiB en normal y a 47 en fuerte, a cambio de entre 5 y 10 % más de tiempo en normal.
+Al final comprueba que las dos pasadas hayan leído lo mismo, por si alguien modificó el archivo en el medio. El máximo bajó a 26 MiB en compacto y a 47 en compacto fuerte, a cambio de entre 5 y 10 % más de tiempo en compacto.
 
 El lector guarda solo los sectores de 2.048 pares que otro grupo va a necesitar.
 
-## Normal y fuerte
+## Compacto y compacto fuerte
 
-| | Normal | Fuerte |
+| | Compacto | Compacto fuerte |
 |---|---|---|
 | Árbol, elección conjunta y cortes óptimos | sí | sí |
 | Vueltas de ajuste del predictor | 1 | 2 |
@@ -121,4 +151,4 @@ El tope de trabajo se cuenta en operaciones y nunca con un reloj. Si dependiera 
 
 ## Etiquetas
 
-El título, el artista y la tapa van en una cola opcional después del audio, de hasta 16 MiB y con su propio CRC (`codec/cola.hpp`). Un archivo sin etiquetas es idéntico al que escribía el laboratorio. Los lectores anteriores a este repositorio rechazan los que tienen cola.
+El título, el artista y la tapa van en una cola opcional después del audio, de hasta 16 MiB y con su propio CRC (`codec/cola.hpp`). Un archivo sin etiquetas es idéntico al que escribía el laboratorio. Los lectores anteriores a este repositorio rechazan los que tienen cola. Es igual en los dos formatos.

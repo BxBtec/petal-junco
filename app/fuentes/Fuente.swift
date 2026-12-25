@@ -1,4 +1,4 @@
-// Lectura de audio: .petal con la biblioteca de Junco, el resto con lo que trae macOS.
+// Lectura de audio: .petal con la biblioteca de Junco, que distingue sola los dos formatos; el resto con lo que trae macOS.
 import AVFoundation
 
 protocol Fuente: AnyObject {

@@ -17,6 +17,9 @@
 #endif
 using namespace pruebas;
 static const U N=4096,G=N*64;
+// Los dos primeros son del formato compacto; el resto, por unidades.
+static const char* const perfiles[]={"compacto","compacto-fuerte","minimo","rapido","medio","normal","fuerte"};static const int P=7;
+static bool por_unidades(const std::string& p){return p.rfind("compacto",0)!=0;}
 static std::string dir;static std::mutex llave;static std::atomic<int> fallas{0},casos{0};
 static void anotar(const std::string& m){std::lock_guard g(llave);std::fprintf(stderr,"FALLA: %s\n",m.c_str());fallas++;}
 template<class F> static void caso(const std::string& n,F&& f){casos++;try{f();}catch(const std::exception& e){anotar(n+": "+e.what());}}
@@ -56,14 +59,14 @@ static void ida_y_vuelta(const Receta& receta,const char* perfil){
     for(int h:{1,3}){std::remove(v.c_str());exigir(junco_descomprimir(p.c_str(),v.c_str(),h,e),std::string("no descomprime: ")+e);exigir(wav==leer_archivo(v),"el WAV leído no es idéntico");}
     std::remove(v.c_str());std::remove(q.c_str());std::remove(w.c_str());
     {
-        Lector l(p);const auto d=junco_describir(l.l);exigir(d.hz==s.hz && int(d.bits)==s.bits && d.pares==s.pares() && d.bytes_archivo==z.size() && d.bytes_audio==z.size(),"descripción incorrecta");
+        Lector l(p);const auto d=junco_describir(l.l);exigir(d.hz==s.hz && int(d.bits)==s.bits && d.pares==s.pares() && d.bytes_archivo==z.size() && d.bytes_audio==z.size() && d.formato==(por_unidades(perfil)?JUNCO_UNIDADES:JUNCO_COMPACTO),"descripción incorrecta");
         exigir(!junco_verificado(l.l),"verificado antes de leer");Azar r(7);
         for(U i=0;i<d.pares;){const U m=std::min(d.pares-i,1+r.menor(90000));igual(l.leer(i,m),pcm,size_t(i)*(d.bits/4),"la lectura en orden no coincide");i+=m;}
         exigir(junco_verificado(l.l),"no se verificó el CRC del PCM");flotar(l.l,s,0,std::min(d.pares,20000u));
     }
     saltos(p,s,pcm,z.size(),24);
     char t[160];std::snprintf(t,sizeof t,"%s %s %08x %08x",receta.nombre.c_str(),perfil,U(crc32_z(0,wav.data(),wav.size())),U(crc32_z(0,z.data(),z.size())));
-    {std::lock_guard g(llave);huellas[id]={t,palabra(z,20)};}
+    {std::lock_guard g(llave);huellas[id]={t,por_unidades(perfil)?0xffffffffu:palabra(z,20)};}
     std::remove(p.c_str());
 }
 static void en_paralelo(int hilos,int n,const std::function<void(int)>& f){
@@ -74,17 +77,17 @@ static void hilos(){
     // Varias obras y perfiles a la vez en el mismo proceso: los mismos bytes que de a una.
     std::vector<std::string> w;std::vector<Bytes> solo;std::vector<Senal> s;const char* nombres[]={"volumenes16","afin0","alfabeto24","bucle24","rejilla16","largo700001_24"};
     for(auto n:nombres){s.push_back(armar(buscar(n)));w.push_back(arch(std::string("par_")+n+".wav"));escribir_archivo(w.back(),s.back().wav());
-        for(auto p:{"normal","fuerte"}){const auto z=arch("solo.petal");comprimir(w.back(),z,p,1);solo.push_back(leer_archivo(z));}}
-    en_paralelo(8,48,[&](int j){caso("compresión en paralelo",[&]{const int c=j%12;const auto z=arch("par"+std::to_string(j)+".petal");comprimir(w[size_t(c/2)],z,c%2?"fuerte":"normal",1+j%3);exigir(leer_archivo(z)==solo[size_t(c)],"cambiaron los bytes");});});
+        for(auto p:{"compacto","normal"}){const auto z=arch("solo.petal");comprimir(w.back(),z,p,1);solo.push_back(leer_archivo(z));}}
+    en_paralelo(8,48,[&](int j){caso("compresión en paralelo",[&]{const int c=j%12;const auto z=arch("par"+std::to_string(j)+".petal");comprimir(w[size_t(c/2)],z,c%2?"normal":"compacto",1+j%3);exigir(leer_archivo(z)==solo[size_t(c)],"cambiaron los bytes");});});
     // Dos lectores (y ocho) del mismo archivo en hilos distintos.
-    for(size_t o=0;o<s.size();o++){const auto z=arch("comun.petal");escribir_archivo(z,solo[2*o]);const Bytes pcm=s[o].pcm();
-        for(int h:{2,8})en_paralelo(h,h,[&](int j){caso(std::string("lectores a la vez en ")+nombres[o],[&]{saltos(z,s[o],pcm,D(j)+100,16);});});}
+    for(size_t o=0;o<s.size();o++){const Bytes pcm=s[o].pcm();
+        for(size_t f:{0,1})for(int h:{2,8}){const auto z=arch("comun.petal");escribir_archivo(z,solo[2*o+f]);en_paralelo(h,h,[&](int j){caso(std::string("lectores a la vez en ")+nombres[o],[&]{saltos(z,s[o],pcm,D(j)+100,16);});});}}
 }
 using Campos=std::vector<std::pair<std::string,Bytes>>;
 static bool etiquetar(const std::string& p,const Campos& c,char* e){std::vector<junco_campo> v;for(auto& x:c)v.push_back({x.first.c_str(),x.second.data(),x.second.size()});return junco_etiquetar(p.c_str(),v.data(),v.size(),e);}
 static Bytes texto(const char* s){return Bytes(s,s+std::strlen(s));}
-static void etiquetas(){
-    const Senal s=armar(buscar("largo266241_16"));const auto w=arch("e.wav"),p=arch("e.petal");escribir_archivo(w,s.wav());comprimir(w,p,"normal",1);
+static void etiquetas(const char* perfil){
+    const Senal s=armar(buscar("largo266241_16"));const auto w=arch("e.wav"),p=arch("e.petal");escribir_archivo(w,s.wav());comprimir(w,p,perfil,1);
     const Bytes z=leer_archivo(p),pcm=s.pcm();char e[JUNCO_ERROR]="";
     auto comparar=[&](const Campos& c){
         Lector l(p);exigir(junco_etiquetas(l.l)==c.size(),"cantidad de etiquetas");
@@ -128,10 +131,10 @@ int main(int argc,char** argv){
         if(a=="senal" && argc==4){escribir_archivo(argv[3],armar(buscar(argv[2])).wav());return 0;}
         if((a!="todo" || argc!=4) && (a!="huellas" || argc!=3)){std::fputs("Uso: biblioteca todo carpeta huellas.txt | huellas carpeta | senal nombre salida.wav | nombres\n",stderr);return 2;}
         dir=argv[2];const auto lista=recetas();const int h=int(std::clamp(std::thread::hardware_concurrency(),2u,16u));
-        en_paralelo(h,int(lista.size())*2,[&](int j){const auto& r=lista[size_t(j/2)];const char* p=j%2?"fuerte":"normal";caso(r.nombre+" "+p,[&]{ida_y_vuelta(r,p);});});
+        en_paralelo(h,int(lista.size())*P,[&](int j){const auto& r=lista[size_t(j/P)];const char* p=perfiles[j%P];caso(r.nombre+" "+p,[&]{ida_y_vuelta(r,p);});});
         if(a=="huellas"){for(auto& [k,r]:huellas)std::puts(r.linea.c_str());return fallas!=0;}
         // Cada transformación de niveles tiene que haber aparecido, y con motivos.
-        std::map<U,int> con,sin;for(auto& [k,r]:huellas)(r.marcas&48?con:sin)[r.marcas&~48u]++;
+        std::map<U,int> con,sin;for(auto& [k,r]:huellas)if(r.marcas!=0xffffffffu)(r.marcas&48?con:sin)[r.marcas&~48u]++;
         caso("cobertura de las señales",[&]{
             // 1 bloques, 2 escala, 3 alfabeto, 8 afín, 12 niveles de 16 bits; el 4 marca los 16 bits.
             for(U m:{0u,1u,2u,3u,8u,4u,12u})exigir(con[m]+sin[m]>0,"ninguna señal usa la transformación "+std::to_string(m));for(U m:{0u,2u,3u,8u,4u,12u})exigir(con[m]>0,"ningún archivo con motivos usa la transformación "+std::to_string(m));});
@@ -139,7 +142,7 @@ int main(int argc,char** argv){
         std::printf("  transformaciones, %s\n",t.c_str());
         std::set<std::string> ref;{const Bytes b=leer_archivo(argv[3]);std::string l;for(B c:b){if(c=='\n'){if(!l.empty())ref.insert(l);l.clear();}else l+=char(c);}}
         caso("huellas de las señales sintéticas",[&]{std::string d;for(auto& [k,r]:huellas)if(!ref.count(r.linea))d+="\n    "+r.linea;exigir(d.empty(),"distintas de la referencia:"+d);exigir(ref.size()==huellas.size(),"faltan señales");});
-        hilos();etiquetas();
+        hilos();etiquetas("compacto");etiquetas("normal");
     }catch(const std::exception& e){anotar(e.what());}
     std::printf("  biblioteca: %d casos, %d fallas\n",casos.load(),fallas.load());return fallas!=0;
 }

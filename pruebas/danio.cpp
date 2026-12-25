@@ -6,7 +6,7 @@
 //   danio uno archivo temporal semilla                 repite un caso
 #include "senales.hpp"
 #include "../codec/junco.h"
-#include "../codec/nucleo/onda/pcm.hpp"
+#include "../codec/unidades/unidades.hpp"
 #include <chrono>
 #include <dirent.h>
 #include <set>
@@ -173,6 +173,35 @@ static Bytes danar(const Bytes& origen,Azar& r,const Bytes* segundo){
     if(!r.menor(30))rozar(b,r,32+a.meta.size(),b.size()); // un tamaño o un CRC de grupo
     return b;
 }
+// El formato por unidades: se cambia adentro de las unidades y se rehacen sus controles.
+static bool es_unidades(const Bytes& b){return palabra(b,0)==unidades::marca;}
+static Bytes danar_unidades(const Bytes& origen,Azar& r){
+    Bytes b=origen;std::vector<size_t> lugar;U n=palabra(b,8);
+    for(size_t p=20;n && p+12<=b.size() && lugar.size()<(size_t(n)+2047)/2048;){lugar.push_back(p);p+=size_t(palabra(b,p)>>16)*4;}
+    if(lugar.empty())return b;
+    auto fin=[&](size_t k){return std::min(b.size(),lugar[k]+size_t(palabra(origen,lugar[k])>>16)*4);};
+    auto cerrar=[&](size_t k){const size_t p=lugar[k],z=size_t(palabra(b,p)>>16)*4;if(z>=12 && p+z<=b.size())fijar(b,p+8,suma(b.data()+p+12,z-12,suma(b.data()+p,8)));};
+    for(U v=1+r.menor(3);v;v--){
+        const size_t k=r.menor(4)?r.menor(lugar.size()):lugar.size()-1,p=lugar[k];
+        switch(r.menor(8)){
+            case 0:b[p+7]^=B(1u<<r.menor(8));break;                                              // modo
+            case 1:b[p+7]=B(r());break;
+            case 2:rozar(b,r,p+12,std::min(fin(k),p+44));break;                                    // estados y palabras del comienzo
+            case 3:fijar(b,p,0x754a|extremo(r)<<16);break;                                         // largo
+            case 4:for(size_t i=p+12;i<fin(k);i++)b[i]=B(r());break;                              // carga inventada
+            case 5:{const size_t o=r.menor(lugar.size());const size_t m=std::min(fin(k)-p,fin(o)-lugar[o]);if(m>12)std::memmove(b.data()+p+12,origen.data()+lugar[o]+12,m-12);break;}
+            case 6:{const size_t i=p+12+4*size_t(r.menor(std::max<size_t>(1,(fin(k)-p-12)/4)));fijar(b,i,extremo(r));break;}
+            default:for(int i=0;i<4;i++)rozar(b,r,p+12,fin(k));
+        }
+        cerrar(k);
+    }
+    if(!r.menor(12)){ // cabecera
+        const size_t c[]={4,8,12,14,15};const size_t i=c[r.menor(5)];if(i<12)fijar(b,i,extremo(r));else b[i]=B(r.menor(3)?r():24);
+        fijar(b,16,suma(b.data(),16));
+    }
+    if(!r.menor(10))b.resize(r.menor(b.size()));
+    return b;
+}
 static D abiertos=0,enteros=0,arreglados=0,distintos=0,leidos=0;static std::set<std::string> mensajes;
 static void ensayar(const std::string& t,const Bytes& caso,Azar& r){
     const std::string p=t+"/caso.petal",w=t+"/caso.wav";Bytes z=caso;escribir_archivo(p,z);char e[JUNCO_ERROR]="";
@@ -187,7 +216,7 @@ static void ensayar(const std::string& t,const Bytes& caso,Azar& r){
     }else mensajes.insert(e);
     // 2. El otro lector. Si todo pasó menos el CRC del PCM, se corrige ese CRC: los dos tienen que dar entonces el mismo audio.
     const int hilos=r.menor(4)?1:3;
-    auto otro=[&]()->std::string{std::remove(w.c_str());onda::Writer o(w.c_str());try{onda::decode(p.c_str(),o,hilos);o.end();return "";}catch(const std::exception& x){return x.what();}};
+    auto otro=[&]()->std::string{std::remove(w.c_str());onda::Writer o(w.c_str());try{if(es_unidades(z))unidades::descomprimir(p.c_str(),o);else onda::decode(p.c_str(),o,hilos);o.end();return "";}catch(const std::exception& x){return x.what();}};
     std::string m=otro();
     if(m=="Falló el CRC del PCM final"){
         const Bytes v=leer_archivo(w);fijar(z,16,suma(v.data()+44,v.size()-44));const U largo=palabra(z,24);fijar(z,28,suma(z.data()+32,largo,suma(z.data(),28)));
@@ -214,7 +243,7 @@ static int sistematico(const std::string& c,const std::string& t){
         const bool mudo=!paso && !e[0];e[0]=0;std::remove(w.c_str());const bool otro=junco_descomprimir(p.c_str(),w.c_str(),1+int(casos%2)*2,e);
         if(paso || otro || mudo || !e[0] || !::access(w.c_str(),F_OK)){fallas++;std::fprintf(stderr,"FALLA: %s: biblioteca %d, leer %d, mensaje «%s»\n",que.c_str(),paso,otro,e);}
     };
-    for(auto n:{"largo300_16.normal","largo4097_24.fuerte","largo65536_16.normal","bucle16.normal","ganancia24.fuerte","alfabeto16.normal"}){
+    for(auto n:{"largo300_16.normal","largo4097_24.fuerte","largo65536_16.normal","bucle16.normal","ganancia24.fuerte","alfabeto16.normal","largo300_16.unidades-normal","largo4097_24.unidades-fuerte","largo65536_16.unidades-minimo","silencio24.unidades-normal"}){
         const Bytes b=leer_archivo(c+"/"+n+".petal");Azar r(b.size());const size_t z=b.size();const bool chico=z<100000;
         std::set<size_t> cortes,bits;for(size_t i=0;i<48;i++)cortes.insert(i);for(size_t i=1;i<20;i++)cortes.insert(z-i);while(cortes.size()<(chico?300u:80u))cortes.insert(r.menor(z));
         for(size_t k:cortes)rechazar(Bytes(b.begin(),b.begin()+long(k)),std::string(n)+" cortado en "+std::to_string(k));
@@ -235,6 +264,8 @@ static int armar_corpus(const std::string& c){
     struct Pieza{const char *senal,*perfil;};
     std::vector<Pieza> l;
     for(auto s:{"largo300_16","largo4097_24","largo65536_16","largo266241_16","largo266241_24","bucle16","volumenes24","rejilla16","ganancia24","dieciseis_en_24","alfabeto24","alfabeto16","saturada16","silencio24","ruido16"})for(auto p:{"normal","fuerte"})l.push_back({s,p});
+    for(auto s:{"largo300_16","largo4097_24","largo65536_16","largo266241_16","largo266241_24","volumenes24","dieciseis_en_24","saturada16","silencio24","ruido16","ruido24","casi_silencio16"})
+        for(auto p:{"unidades-minimo","unidades-normal","unidades-fuerte"})l.push_back({s,p});
     l.push_back({"bloques24","normal"});l.push_back({"tercios16","mapa10"});l.push_back({"tercios16","lirio7"});
     // Escritores viejos y de laboratorio: usan caminos del lector que los perfiles públicos ya no usan.
     for(auto s:{"largo266241_16","largo266241_24"})for(auto p:{"rayo0","espiga0","espiga6","espiga8","azahar2","junco1","armonia5","arco1","cascada16","centro","lirio7","lirio9","rocio4","paridad","duracion","tercera","banda16","silbo7","balance","selectivo","dupla3","directa16"})l.push_back({s,p});
@@ -250,12 +281,15 @@ static int armar_corpus(const std::string& c){
     for(auto& x:l)lanzar([&]{
         const std::string z=c+"/"+x.senal+"."+x.perfil+".petal";std::remove(z.c_str());
         std::string a[4]={"junco",x.perfil,wav(x.senal),z};char* v[5]={a[0].data(),a[1].data(),a[2].data(),a[3].data(),nullptr};
-        if(!std::strcmp(x.perfil,"normal") || !std::strcmp(x.perfil,"fuerte")){char e[JUNCO_ERROR];return int(!junco_comprimir(v[2],v[3],x.perfil,1,e));}
+        // «normal» y «fuerte» son acá los nombres de laboratorio de los perfiles compactos.
+        const std::string q=x.perfil,u="unidades-",publico=q=="normal"?"compacto":q=="fuerte"?"compacto-fuerte":q.rfind(u,0)==0?q.substr(u.size()):"";
+        if(!publico.empty()){char e[JUNCO_ERROR];return int(!junco_comprimir(v[2],v[3],publico.c_str(),1,e));}
         return nucleo_main(4,v);
     });
     esperar(0);for(auto& s:usadas)std::remove(wav(s.c_str()).c_str());
     std::printf("  corpus: %d archivos\n",n);return n!=int(l.size());
 }
+static Bytes romper(const Bytes& b,Azar& r,const Bytes* otro){return es_unidades(b)?danar_unidades(b,r):danar(b,r,otro);}
 #ifndef CON_LIBFUZZER
 int main(int argc,char** argv){
     const std::string a=argc>1?argv[1]:"";
@@ -273,7 +307,7 @@ int main(int argc,char** argv){
         for(;!casos || k<casos;k++){
             const auto antes=std::chrono::steady_clock::now();if(seg>0 && std::chrono::duration<double>(antes-inicio).count()>seg)break;
             Azar r(semilla*1000003+k);auto elegir=[&]{return size_t(std::lower_bound(peso.begin(),peso.end(),r.real()*total)-peso.begin());};
-            const Bytes &x=c[elegir()],&y=c[elegir()];alarm(limite);const Bytes b=danar(x,r,&y);
+            const Bytes &x=c[elegir()],&y=c[elegir()];alarm(limite);const Bytes b=romper(x,r,&y);
             try{ensayar(t,b,r);}catch(const std::exception& e){std::fprintf(stderr,"FALLA: semilla %llu, caso %llu: %s\n",(unsigned long long)semilla,(unsigned long long)k,e.what());return 1;}
             peor=std::max(peor,std::chrono::duration<double>(std::chrono::steady_clock::now()-antes).count());
         }
@@ -296,6 +330,6 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* p,size_t n){
     Azar r(n?suma(p,std::min<size_t>(n,4096)):0);try{ensayar(t,Bytes(p,p+n),r);}catch(const std::exception& e){std::fprintf(stderr,"FALLA: %s\n",e.what());std::abort();}
     return 0;
 }
-extern "C" size_t LLVMFuzzerCustomMutator(uint8_t* p,size_t n,size_t tope,unsigned s){Azar r(s);const Bytes b=danar(Bytes(p,p+n),r,nullptr);const size_t k=std::min(b.size(),tope);std::memcpy(p,b.data(),k);return k;}
-extern "C" size_t LLVMFuzzerCustomCrossOver(const uint8_t* p,size_t n,const uint8_t* q,size_t m,uint8_t* s,size_t tope,unsigned k){Azar r(k);const Bytes o(q,q+m),b=danar(Bytes(p,p+n),r,&o);const size_t l=std::min(b.size(),tope);std::memcpy(s,b.data(),l);return l;}
+extern "C" size_t LLVMFuzzerCustomMutator(uint8_t* p,size_t n,size_t tope,unsigned s){Azar r(s);const Bytes b=romper(Bytes(p,p+n),r,nullptr);const size_t k=std::min(b.size(),tope);std::memcpy(p,b.data(),k);return k;}
+extern "C" size_t LLVMFuzzerCustomCrossOver(const uint8_t* p,size_t n,const uint8_t* q,size_t m,uint8_t* s,size_t tope,unsigned k){Azar r(k);const Bytes o(q,q+m),b=romper(Bytes(p,p+n),r,&o);const size_t l=std::min(b.size(),tope);std::memcpy(s,b.data(),l);return l;}
 #endif

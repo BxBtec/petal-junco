@@ -4,13 +4,14 @@
 Uso: lector_referencia.py [--bitacora] [--etiquetas] entrada.petal salida.wav
      lector_referencia.py --verificar construido/junco obra.wav [otra.wav …]
 
-Está escrito a partir de docs/FORMATO.md, sin compartir código con el códec en
-C++. Cada sección cita el apartado (§) que implementa. Busca claridad, no
+Lee los dos formatos: el compacto, en este archivo y a partir de docs/FORMATO.md,
+y el de unidades, en lector_unidades.py y a partir de docs/UNIDADES.md. No comparte
+código con el códec en C++. Cada sección cita el apartado (§) que implementa. Busca claridad, no
 velocidad. Sólo usa la biblioteca estándar.
 
 --bitacora  imprime por stderr, en JSON, cuántas veces se ejerció cada rama.
 --etiquetas imprime por stdout las etiquetas (los valores binarios, sólo el largo).
---verificar comprime cada WAV con los dos perfiles, con y sin etiquetas, y compara
+--verificar comprime cada WAV con cinco perfiles, con y sin etiquetas, y compara
             este lector con `junco leer` byte por byte. Imprime las ramas ejercidas.
 """
 import json
@@ -38,7 +39,7 @@ def exigir(condicion, mensaje):
 
 
 def no_emitida(que):
-    raise ErrorPetal(que + ': rama que los perfiles normal y fuerte no emiten (Anexo B)')
+    raise ErrorPetal(que + ': rama que los perfiles compactos no emiten (Anexo B)')
 
 
 # ------------------------------------------------------------- §1 Convenciones
@@ -1080,10 +1081,21 @@ def cabecera_wav(hz, paso, n):
                        hz, paso * hz, paso, 4 * paso, b'data', paso * n)
 
 
+PERFILES = ('minimo', 'normal', 'fuerte', 'compacto', 'compacto-fuerte')
+
+
+def leer(b):
+    """Elige el formato por la marca."""
+    if b[:4] == b'UNI1':
+        from lector_unidades import leer_unidades
+        return leer_unidades(b)
+    return leer_petal(b)
+
+
 def verificar(junco, fuentes):
     total, mal = Counter(), 0
     for fuente in fuentes:
-        for perfil in ('normal', 'fuerte'):
+        for perfil in PERFILES:
             for etiquetar in (False, True):
                 with tempfile.TemporaryDirectory() as t:
                     p, w = t + '/a.petal', t + '/a.wav'
@@ -1097,7 +1109,7 @@ def verificar(junco, fuentes):
                     BITACORA.clear()
                     try:
                         with open(p, 'rb') as f, open(w, 'rb') as g:
-                            hz, paso, n, pcm, _ = leer_petal(f.read())
+                            hz, paso, n, pcm, _ = leer(f.read())
                             igual = cabecera_wav(hz, paso, n) + pcm == g.read()
                         resultado = 'idéntico' if igual else 'DISTINTO'
                     except ErrorPetal as e:
@@ -1108,7 +1120,7 @@ def verificar(junco, fuentes):
                                         ' con etiquetas' if etiquetar else ''), flush=True)
     for rama in sorted(total):
         print('  %-32s %d' % (rama, total[rama]))
-    print('%d comparaciones, %d con problemas' % (4 * len(fuentes), mal))
+    print('%d comparaciones, %d con problemas' % (2 * len(PERFILES) * len(fuentes), mal))
     return mal > 0
 
 
@@ -1122,7 +1134,7 @@ def main(argv):
         return 2
     try:
         with open(rutas[0], 'rb') as f:
-            hz, paso, n, pcm, etiquetas = leer_petal(f.read())
+            hz, paso, n, pcm, etiquetas = leer(f.read())
         with open(rutas[1], 'xb') as f:
             f.write(cabecera_wav(hz, paso, n) + pcm)
     except (ErrorPetal, OSError) as e:
@@ -1138,4 +1150,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    sys.modules['lector_referencia'] = sys.modules['__main__']  # lector_unidades usa este mismo módulo
     sys.exit(main(sys.argv[1:]))

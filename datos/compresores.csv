@@ -1,7 +1,7 @@
 codec,nombre,propio,version,opciones,rondas
 arco1,Arco 1,1,laboratorio propio,perfil propio,1
-fuerte,Junco fuerte,1,laboratorio propio,fuerte,7
-normal,Junco normal,1,laboratorio propio,normal,7
+fuerte,Compacto fuerte,1,laboratorio propio,fuerte,7
+normal,Junco compacto,1,laboratorio propio,normal,7
 junco,Junco 1,1,laboratorio propio,Junco 1 (rapido),7
 ofr10,OptimFROG 10,0,"OptimFROG 5.100, x86-64 con Rosetta",--preset 10,1
 ofr6,OptimFROG 6,0,"OptimFROG 5.100, x86-64 con Rosetta",--preset 6,1

@@ -56,6 +56,21 @@ final class Prueba {
         c.detener()
         if let x = try? exportarWav(t[1].destino!, dir) { ver((try? Data(contentsOf: x)) == (try? Data(contentsOf: b)), "vuelve a WAV idéntico") } else { ver(false, "exporta a WAV") }
 
+        // Los dos formatos .petal suenan seguidos, sin huecos y con el mismo audio que el WAV.
+        do {
+            let (u, _) = try convertir(a, a: dir, perfil: "normal", proceso: Proceso()) { _ in }, (k, _) = try convertir(b, a: dir, perfil: "compacto", proceso: Proceso()) { _ in }
+            ver(try LectorPetal(u).datos.formato == UInt32(JUNCO_UNIDADES) && LectorPetal(k).datos.formato == UInt32(JUNCO_COMPACTO), "distingue los dos formatos .petal")
+            for (p, w) in [(u, a), (k, b)] {
+                let x = try LectorPetal(p), y = try LectorMac(w), n = x.pares, cero = [Float](repeating: 9, count: n); var xi = cero, xd = cero, yi = cero, yd = cero
+                try x.leer(0, n, &xi, &xd); try y.leer(0, n, &yi, &yd); ver(xi == yi && xd == yd && x.verificado, "\(p.lastPathComponent): el reproductor recibe el audio exacto")
+            }
+            c.lista.quitar(IndexSet(c.lista.pistas.indices)); c.sumar([u, k], en: nil, sonar: true)
+            _ = esperar(0.8); ver(c.graficos.vivo.bandas[mil] > -14 && c.motor.lugar()!.par > 10000, "suena el formato por unidades")
+            ver(esperar(4) { self.c.lista.actual === self.fila(k) } && c.motor.costuras.contains { $0.0 === self.fila(k) && $0.1 == 66150 }, "pasa de uno al otro sin un par de más ni de menos")
+            _ = esperar(0.6); ver(c.graficos.vivo.bandas[mil] > -14, "suena el formato compacto"); c.detener()
+            c.sumar(t.compactMap(\.destino), en: nil, sonar: false); _ = esperar(3) { self.c.lista.pistas.allSatisfy(\.cargada) }
+        } catch { ver(false, "dos formatos: \(error.localizedDescription)") }
+
         // Etiquetas y lista.
         var e = Etiquetas(); e.campos = [("TITLE", "Ñandú № 3"), ("ARTIST", "Ana")]; e.tapa = Data([1, 2, 3])
         do { try etiquetar(t[2].destino!, e) } catch { ver(false, "\(error)") }

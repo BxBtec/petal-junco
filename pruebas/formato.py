@@ -225,7 +225,7 @@ if __name__ == '__main__':
                 pedidos += [(f, 40, 7, 0), (f, 60, 4, [48000, 96000, 44100, 192000][j % 4])]
                 if 'electronica' in f or 'hiphop' in f or 'pop' in f: pedidos.append((f, 55, 18, 0))
         with ThreadPoolExecutor() as ex: fuentes += [x for x in ex.map(preparar_real, pedidos) if filtro in x[0]]
-    trabajos = [(n, o, p, e) for i, (n, o) in enumerate(fuentes) for p in ('normal', 'fuerte') for e in ([False, True] if i % 8 == 0 else [False])]
+    trabajos = [(n, o, p, e) for i, (n, o) in enumerate(fuentes) for p in ('minimo', 'normal', 'fuerte', 'compacto', 'compacto-fuerte') for e in ([False, True] if i % 8 == 0 else [False])]
     total, donde, res, mal = Counter(), {}, {}, 0
     with ThreadPoolExecutor(os.cpu_count()) as ex:
         for base, error, b in ex.map(lambda t: caso(*t), trabajos):

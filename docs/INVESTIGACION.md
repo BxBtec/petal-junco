@@ -1,8 +1,10 @@
 # Investigación
 
-Qué se probó hasta llegar a Junco normal, qué quedó y qué se descartó, con el número que lo decidió y la carpeta donde está el detalle.
+Qué se probó hasta llegar a Junco, qué quedó y qué se descartó, con el número que lo decidió y la carpeta donde está el detalle.
 
 Las carpetas son del laboratorio `AudioCompression/`, que no forma parte de este repositorio. Las notas de `radar/` están en la carpeta de al lado. Los términos técnicos se explican en [COMO-FUNCIONA.md](COMO-FUNCIONA.md) y el examen final, en [MEDICIONES.md](MEDICIONES.md).
+
+Hay dos etapas. La primera terminó en el formato **compacto**; la [segunda](#segunda-etapa-ganarle-a-flac-en-todo), en el formato **por unidades**, que es el predeterminado. En la primera, «normal» y «fuerte» son los perfiles que hoy se llaman `compacto` y `compacto-fuerte`.
 
 ## Cómo leer los números
 
@@ -11,6 +13,7 @@ Las carpetas son del laboratorio `AudioCompression/`, que no forma parte de este
 - Los porcentajes de filas distintas **no se suman ni se comparan** sin mirar la referencia y las obras: cambian de una prueba a otra.
 - **Desarrollo** son las obras con las que se elige; un resultado ahí es optimista. **Validación** son 13 obras aparte, que se fueron gastando. El **examen** son 36 obras nuevas, medidas una vez.
 - «Corte» es el mínimo que se había fijado antes de medir.
+- **Los tiempos «sin SIMD» o «escalar» de la primera etapa no valen.** Se descubrió después que esa variante de Junco conservaba instrucciones vectoriales y la de FLAC no ([MEDICIONES.md](MEDICIONES.md#con-y-sin-simd)). Quedan anotados porque decidieron en su momento.
 
 ## Las generaciones, de la 1 a la 19
 
@@ -144,12 +147,49 @@ Arco 1 ahorró 0,79 % sobre fuerte en esas 40 obras y 1,58 % en el examen. La di
 
 ## El examen y la elección final
 
-1. El 23 de diciembre de 2026 se congelaron normal y fuerte y se midieron una vez en 36 obras nuevas. **Normal pasó los ocho requisitos; fuerte falló el de lectura** por 0,0046 (`28_confirmacion/examen`).
+1. El 23 de diciembre de 2026 se congelaron normal y fuerte y se midieron una vez en 36 obras nuevas. **Normal pasó los ocho requisitos; fuerte falló el de lectura** por 0,0046 (`28_confirmacion/examen`). El octavo, leer sin SIMD, se retiró después por la falla de compilación.
 2. Durante unas horas se prefirió fuerte, con la idea de que el ahorro vale más que la velocidad.
 3. Al medir el programa final, la diferencia resultó de 0,2 % en desarrollo y 0,4 % en el examen, a cambio de casi el doble de tiempo. Se eligió **normal** como predeterminado.
+
+## Segunda etapa: ganarle a FLAC en todo
+
+Compacto ocupaba menos que FLAC en todas las obras probadas, pero perdía en otras cosas: abrir pedía 12 KB contra 6,5, saltar 262 contra 24 y comprimir hasta 28 MiB de memoria contra 2. La meta pasó a ser ganar en todo y en todas las obras, gastando parte de la ventaja de tamaño.
+
+### El camino
+
+| Idea | Resultado | Decisión | Carpeta |
+|---|---|---|---|
+| Grupos de 1,5 s en vez de 5,9 | 0,16 % más grande; empezar pide 155 KB en vez de 614 | No alcanza: un salto podía arrastrar 102 MB de citas | `39_streaming` |
+| Reordenar las octavas para sonar antes | 70 KB para empezar en vez de 587, sin agrandar | Superada por la siguiente | `40_matematica` |
+| Ordenar cada tramo por cuándo hace falta | 9,2 KB para empezar, 0,02 % más chico, leer 5,5 % más lento | Funciona, pero no arregla los saltos | `42_alternativas_arranque` |
+| Cobrar las citas según lo que obligan a bajar | Salto medio de 277 KB, 0,33 % más grande | Con varios hilos falló; se corrigió después | `41_alternativas_saltos` |
+| Las dos juntas | 0,576 % más grande en 45 obras reservadas; el límite era 0,50 | **No pasó la confirmación** | `43_combinacion` |
+| Sacar las citas | 2,43 % más grande que compacto, todavía 4,60 % menos que FLAC -8 | Sí: sin citas no hay arrastre | `47_citas_sin_arrastre` |
+| Puntos de entrada cada 2.048 pares, con octavas | Gana los saltos en las 67, pero abre con más bytes que FLAC | Superada | `46_puntos_de_entrada`, `52_mejores_entradas` |
+| **Unidades de 2.048 pares que se leen solas** | 1,92 % menos que FLAC -8, y gana al abrir, al saltar y al leer | **Adoptada** | `45_unidades_chicas` |
+| Lector nuevo, con tablas enteras | Menos instrucciones, ciclos y memoria que `flac -d` en las 67 | Adoptado | `53_pc_y_memoria` |
+| Compresor barato con cinco perfiles | Un perfil gana a cada nivel de FLAC, de `-0` a `-8`, en las 67 | Adoptado | `57_escritor_unidades` |
+| Confirmación única, 45 obras | Gana en tamaño, instrucciones y memoria en las 45 | **Pasó** | `60_verificacion` |
+
+### Lo descartado en esta etapa
+
+| Idea | Número | Motivo | Carpeta |
+|---|---|---|---|
+| Limitar cuántas citas se encadenan | Entre 1,35 y 1,70 % más grande | Cobrar resultó más barato que prohibir | `40_matematica` |
+| Unidades de 512 y 1.024 pares | Con 512, 55 obras quedan más grandes que FLAC; con 1.024, 12 | Con 2.048, ninguna | `51_margen` |
+| Celdas con octavas en vez de unidades | 3,57 % menos que FLAC, pero sin SIMD leen con 1,73 veces sus instrucciones | Pierden al leer | `52_mejores_entradas`, `55_piezas_en_celdas` |
+| Un filtro que aprende muestra a muestra, en unidades | Techo de 0,21 puntos con 4.096 pares | El corte era 0,3 | `51_margen` |
+| Escala de error sin transmitir, en celdas | 0,09 % más grande | No ahorra | `55_piezas_en_celdas` |
+| Un respaldo que copie los marcos de FLAC | Nunca superó a FLAC en 1.274 archivos | Obliga a correr también un compresor como FLAC | `50_donde_pierde` |
+
+### Lo que quedó en borrador
+
+Un contenedor con índice, huella del audio, reparación de daños y transmisión en vivo (`59_contenedor_unidades`). En las 67 obras de desarrollo pesa menos que las unidades sueltas. No está en este repositorio.
 
 ## Qué queda abierto
 
 - Medir en una PC real y comparar la velocidad de HALAC y TAK oficial.
+- Medir el formato por unidades contra los compresores que no son FLAC.
+- Sumarle el contenedor con índice.
 - Mono y multicanal.
 - Un predictor mejor. La red de `24_g20` mostró que queda algo por encontrar, y que no es barato.

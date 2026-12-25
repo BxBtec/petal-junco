@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" width="860" height="480" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-<title>De Junco 1 a Junco normal y Junco fuerte</title><desc>Cada punto agrega una pieza a la anterior: tamaño ahorrado y tiempo de compresión.</desc>
+<title>De Junco 1 a Junco compacto</title><desc>Cada punto agrega una pieza a la anterior: tamaño ahorrado y tiempo de compresión.</desc>
 <rect width="860" height="480" rx="6" fill="#FFFFFF"/>
 <text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >El camino: qué agregó cada pieza</text>
 <text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Ahorro acumulado contra Junco 1, en %. Más abajo es más chico. 67 obras de desarrollo.</text>
@@ -41,12 +41,12 @@
 <text x="223.9" y="202.3" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Árbol de mitades</text>
 <circle cx="287.9" cy="249.1" r="4.5" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="2"/>
 <text x="300.9" y="251.1" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Órdenes elegidos en conjunto</text>
-<circle cx="337.5" cy="295.5" r="7" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Cortes óptimos: Junco normal</title></circle>
-<text x="350.5" y="287.5" font-size="13" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Cortes óptimos: Junco normal</text>
+<circle cx="337.5" cy="295.5" r="7" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Cortes óptimos: Junco compacto</title></circle>
+<text x="350.5" y="287.5" font-size="13" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Cortes óptimos: Junco compacto</text>
 <circle cx="587.7" cy="322.4" r="4.5" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="2"/>
 <text x="587.7" y="309.4" font-size="12.5" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Segunda pasada</text>
-<circle cx="723.0" cy="374.7" r="7" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Más búsqueda de pasajes: Junco fuerte</title></circle>
-<text x="763.0" y="401.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Más búsqueda de pasajes: Junco fuerte</text>
+<circle cx="723.0" cy="374.7" r="7" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Más búsqueda: compacto fuerte</title></circle>
+<text x="763.0" y="401.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Más búsqueda: compacto fuerte</text>
 <text x="74.0" y="388.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Arco 1 queda fuera de esta escala: en el examen</text>
 <text x="74.0" y="405.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >ahorró 2,64 % contra Junco 1 y tardó 10,9 veces al comprimir.</text>
 </svg>

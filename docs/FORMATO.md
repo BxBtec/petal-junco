@@ -1,6 +1,8 @@
-# Formato .petal (PETAL v4)
+# Formato .petal compacto (PETAL v4)
 
-Este documento alcanza para escribir un lector de los archivos `.petal` que producen los perfiles `normal` y `fuerte` de Junco, sin mirar el código en C++. Es normativo: donde dice «inválido», el lector tiene que rechazar el archivo.
+> Junco escribe dos formatos con la extensión `.petal`. Éste es el **compacto**, de los perfiles `compacto` y `compacto-fuerte`. El de los demás perfiles, incluido el predeterminado, está en [UNIDADES.md](UNIDADES.md). Se distinguen por los cuatro primeros bytes.
+
+Este documento alcanza para escribir un lector de los archivos `.petal` que producen los perfiles `compacto` y `compacto-fuerte` de Junco, sin mirar el código en C++. Es normativo: donde dice «inválido», el lector tiene que rechazar el archivo.
 
 El lector [herramientas/lector_referencia.py](../herramientas/lector_referencia.py) sigue estos mismos apartados en Python puro. El [§16](#16-qué-está-verificado) dice qué partes se comprobaron contra el lector en C++ y cuáles se describen sólo por lectura del código. El [Anexo B](#anexo-b-ramas-que-no-se-emiten) enumera lo que el lector en C++ también acepta pero ningún perfil escribe.
 
@@ -797,7 +799,7 @@ ESTRECHAR: 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0
 
 ## Anexo B. Ramas que no se emiten
 
-El lector en C++ acepta otras variantes, de perfiles de investigación. Los perfiles `normal` y `fuerte` no las escriben; se determinó leyendo el código y ninguna apareció en las pruebas. El lector de referencia las rechaza con un mensaje que cita este anexo. Este documento no las especifica.
+El lector en C++ acepta otras variantes, de perfiles de investigación. Los perfiles compactos no las escriben; se determinó leyendo el código y ninguna apareció en las pruebas. El lector de referencia las rechaza con un mensaje que cita este anexo. Este documento no las especifica.
 
 | Dónde | Variante |
 |---|---|

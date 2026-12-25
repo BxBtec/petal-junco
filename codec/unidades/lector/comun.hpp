@@ -1,8 +1,11 @@
-// Lector de las unidades de 45_unidades_chicas. Sin biblioteca de C++, sin excepciones y con todas las tablas en enteros fijos.
+// Lector de unidades. Sin biblioteca de C++, sin excepciones y con todas las tablas en enteros fijos.
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#if defined(PETAL_SIN_SIMD)
+ #define SIN_SIMD 1
+#endif
 #if defined(SIN_SIMD)
  #define ESCALAR 1
 #elif defined(__aarch64__)
@@ -16,6 +19,9 @@
 #endif
 #if defined(__ARM_FEATURE_CRC32)
  #include <arm_acle.h>
+#endif
+#if !defined(__clang__)
+ #define __builtin_unpredictable(x) (x)
 #endif
 #define DENTRO inline __attribute__((always_inline))
 #define ABRIR _Pragma("clang loop unroll(full) vectorize(disable)")

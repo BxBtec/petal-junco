@@ -81,8 +81,3 @@ inline int leer(void*mesa_,const B*b,size_t disp,int N,int bits,U numero,B*sal){
 #endif
  sacar(modo>>4&3,bits/8,r,r1,sal,n);return n;}
 }
-
-
-
-
-extern const Ruta PEGAR(ruta_,RUTA)={TEXTO(RUTA),RUTA::mesa,RUTA::leer};

@@ -72,8 +72,8 @@ final class Control: NSObject, NSWindowDelegate, NSSearchFieldDelegate, NSMenuIt
         vacio.textColor = Color.suave; vacio.font = Letra.texto(13); vacio.alignment = .center; vacio.isSelectable = false; fondo.addSubview(vacio); vacio.unregisterDraggedTypes()
         bAgregar = Palabra("Agregar…", self, #selector(agregar)); bConvertir = Palabra("Convertir a .petal", self, #selector(convertirSeleccion)); bEmpezar = Palabra("Convertir", self, #selector(empezar)); bEmpezar.fuerte = true; bLimpiar = Palabra("Limpiar", self, #selector(limpiar))
         for v in [bAgregar!, bConvertir!, bEmpezar!, bLimpiar!, resumen, donde, perfil, pasar] { fondo.addSubview(v) }
-        donde.addItems(withTitles: ["Junto al original", "Elegir carpeta…"]); perfil.addItems(withTitles: ["Normal", "Fuerte"])
-        donde.toolTip = "Dónde guardar los .petal"; perfil.toolTip = "Fuerte ocupa unas décimas menos y tarda casi el doble en comprimir"
+        donde.addItems(withTitles: ["Junto al original", "Elegir carpeta…"]); perfil.addItems(withTitles: ["Normal", "Fuerte", "Compacto"])
+        donde.toolTip = "Dónde guardar los .petal"; perfil.toolTip = "Fuerte ocupa una o dos décimas menos y tarda más en comprimir. Compacto ocupa cerca de 5 % menos que Normal, pero saltar dentro de la obra cuesta más."
         for p in [donde, perfil] { p.controlSize = .small; p.font = Letra.texto(12); p.target = self }
         donde.action = #selector(elegirDonde); perfil.action = #selector(elegirPerfil); pasar.font = Letra.texto(12); pasar.controlSize = .small; pasar.state = .on; pasar.toolTip = "Al terminar, cada .petal reemplaza al original en la lista de reproducción. Los archivos originales quedan donde están."
         acomodar()
@@ -95,7 +95,7 @@ final class Control: NSObject, NSWindowDelegate, NSSearchFieldDelegate, NSMenuIt
         resumen.frame = NSRect(x: bAgregar.frame.maxX+14, y: pie+5, width: bConvertir.frame.minX - bAgregar.frame.maxX - 28, height: 17)
         bLimpiar.frame = NSRect(x: bAgregar.frame.maxX+8, y: pie, width: medir(bLimpiar), height: 26)
         bEmpezar.frame = NSRect(x: Control.ancho-24-medir(bEmpezar), y: pie, width: medir(bEmpezar), height: 26)
-        perfil.frame = NSRect(x: bEmpezar.frame.minX - 92, y: pie+2, width: 80, height: 22)
+        perfil.frame = NSRect(x: bEmpezar.frame.minX - 106, y: pie+2, width: 94, height: 22)
         donde.frame = NSRect(x: perfil.frame.minX - 166, y: pie+2, width: 160, height: 22)
         pasar.frame = NSRect(x: donde.frame.minX - 124, y: pie+4, width: 120, height: 18)
         refrescarPie()
@@ -282,7 +282,7 @@ final class Control: NSObject, NSWindowDelegate, NSSearchFieldDelegate, NSMenuIt
     }
     @objc private func empezar() { if conversor.andando { conversor.cancelar() } else { conversor.empezar() } }
     @objc private func limpiar() { conversor.limpiar() }
-    @objc private func elegirPerfil() { conversor.perfil = perfil.indexOfSelectedItem == 1 ? "fuerte" : "normal" }
+    @objc private func elegirPerfil() { conversor.perfil = ["normal", "fuerte", "compacto"][max(0, perfil.indexOfSelectedItem)] }
     @objc private func elegirDonde() {
         guard donde.indexOfSelectedItem == donde.numberOfItems-1 else { if donde.indexOfSelectedItem == 0 { conversor.carpeta = nil }; return }
         let p = NSOpenPanel(); p.canChooseFiles = false; p.canChooseDirectories = true; p.canCreateDirectories = true; p.prompt = "Guardar acá"

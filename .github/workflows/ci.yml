@@ -26,6 +26,8 @@ jobs:
         run: make -j4 codec
       - name: Pruebas
         run: make probar
+      - name: Lector en Python contra el de C++
+        run: make probar-formato
       - name: Sin SIMD y con cada nivel de instrucciones
         run: make probar-rutas
       - name: Guardar los archivos que fallaron

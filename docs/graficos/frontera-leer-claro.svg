@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <title>Tamaño contra tiempo al leer</title><desc>Nube de 33 compresores. Los cuatro propios forman el borde de abajo a la izquierda.</desc>
 <rect width="860" height="560" rx="6" fill="#FFFFFF"/>
-<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Al leer: tamaño contra tiempo</text>
+<text x="20.0" y="30.0" font-size="17" font-weight="600" text-anchor="start" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Los 33 compresores al leer: tamaño contra tiempo</text>
 <text x="20.0" y="51.0" font-size="12.5" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Tamaño del archivo, en % del WAV. Más abajo es más chico; más a la izquierda, más rápido.</text>
 <line x1="62.0" y1="452.8" x2="836.0" y2="452.8" stroke="#E4E6E8" stroke-width="1" />
 <text x="53.0" y="456.8" font-size="12" font-weight="400" text-anchor="end" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >52 %</text>
@@ -61,9 +61,9 @@
 <circle cx="426.0" cy="105.4" r="4.5" fill="#868B91" stroke="#FFFFFF" stroke-width="1.5"><title>ALAC (FFmpeg)</title></circle>
 <text x="297.4" y="493.4" font-size="13" font-weight="600" text-anchor="middle" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Arco 1</text>
 <line x1="208.6" y1="445.5" x2="175.6" y2="459.5" stroke="#55595E" stroke-width="1" />
-<text x="170.6" y="463.5" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco fuerte</text>
+<text x="170.6" y="463.5" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Compacto fuerte</text>
 <line x1="208.2" y1="438.7" x2="175.2" y2="439.7" stroke="#55595E" stroke-width="1" />
-<text x="170.2" y="443.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco normal</text>
+<text x="170.2" y="443.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco compacto</text>
 <line x1="208.2" y1="426.7" x2="175.2" y2="414.7" stroke="#55595E" stroke-width="1" />
 <text x="170.2" y="418.7" font-size="13" font-weight="600" text-anchor="end" fill="#1B1C1E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >Junco 1</text>
 <text x="761.3" y="414.3" font-size="12" font-weight="400" text-anchor="middle" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >OptimFROG 10</text>
@@ -81,8 +81,8 @@
 <text x="377.9" y="115.5" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >TAK-X 0</text>
 <text x="435.0" y="109.4" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >ALAC (FFmpeg)</text>
 <circle cx="297.4" cy="469.4" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Arco 1</title></circle>
-<circle cx="216.6" cy="445.5" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Junco fuerte</title></circle>
-<circle cx="216.2" cy="438.7" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Junco normal</title></circle>
+<circle cx="216.6" cy="445.5" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Compacto fuerte</title></circle>
+<circle cx="216.2" cy="438.7" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Junco compacto</title></circle>
 <circle cx="216.2" cy="426.7" r="6" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title>Junco 1</title></circle>
 <circle cx="530.0" cy="72.0" r="5" fill="#F2C230" stroke="#1B1C1E" stroke-width="2"><title></title></circle>
 <text x="541.0" y="76.0" font-size="12" font-weight="400" text-anchor="start" fill="#55595E" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke" >de este proyecto</text>

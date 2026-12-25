@@ -3,6 +3,7 @@
 
     probar.py construido                          make probar
     probar.py construido --rutas                  make probar-rutas: sin SIMD y x86-64
+    probar.py construido --rutas x86              una sola: escalar o x86; se pueden correr a la vez
     probar.py construido --fuzz 900 --semilla 1   make fuzz
 """
 import argparse, os, platform, shutil, signal, struct, subprocess, sys, tempfile, time
@@ -11,6 +12,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 NUCLEOS = os.cpu_count() or 2
+PERFILES = ("compacto", "compacto-fuerte", "minimo", "rapido", "medio", "normal", "fuerte")
 fallas = []
 
 
@@ -51,7 +53,7 @@ def huellas(b, tmp, envolver=(), entorno=None, hilos=(1, 8)):
         r = correr(b / "prueba_medidor", "senal", tmp / f"senal{bits}.wav", bits, 5)
         if r.returncode:
             return falla("no se pudo armar la señal: " + texto(r))
-    casos = [(p, n, h) for p in ("fuerte", "normal") for n in (16, 24) for h in hilos]
+    casos = [(p, n, h) for p in PERFILES for n in (16, 24) for h in (hilos if p.startswith("compacto") else hilos[:1])]
 
     def uno(c):
         p, bits, h = c
@@ -103,7 +105,7 @@ def wav(pcm, bits=16, hz=44100, canales=2, tipo=1, antes=b"", despues=b"", exten
 GUID = bytes((0, 0, 0, 0, 16, 0, 128, 0, 0, 170, 0, 56, 155, 113))
 
 
-def programa(b, tmp):
+def programa(b, tmp, perfil):
     j = b / "junco"
     d = Path(tempfile.mkdtemp(dir=tmp))
     p16 = b"".join(struct.pack("<hh", (i * 37) % 9001 - 4500, (i * i) % 7001 - 3500) for i in range(5000))
@@ -113,7 +115,7 @@ def programa(b, tmp):
     def comprimir(datos, destino="s.petal", *mas):
         (d / "e.wav").write_bytes(datos)
         (d / destino).unlink(missing_ok=True)
-        return correr(j, *mas, d / "e.wav", d / destino)
+        return correr(j, *(mas or (perfil,)), d / "e.wav", d / destino)
 
     # Los que se aceptan vuelven como WAV clásico con el mismo PCM.
     buenos = {
@@ -134,6 +136,8 @@ def programa(b, tmp):
             falla(f"WAV {nombre}: {texto(r)} {texto(v)}")
         elif texto(correr(j, "comprobar", d / "s.petal")) != "íntegro":
             falla(f"comprobar {nombre}")
+        elif ("por unidades" in texto(correr(j, "info", d / "s.petal"))) == perfil.startswith("compacto"):
+            falla(f"info no dice bien el formato: {nombre}")
     formato = "Se requiere un WAV PCM estéreo de 16 o 24 bits"
     malos = {
         "mono": (wav(p16, canales=1), formato), "cinco canales": (wav(p16, canales=5), formato), "float": (wav(p16 * 2, 32, tipo=3), formato),
@@ -161,7 +165,7 @@ def programa(b, tmp):
     bueno = (d / "s.petal").read_bytes()
     (d / "ya").write_bytes(b"no tocar")
     (d / "roto").write_bytes(bueno[:-3])
-    casos = [(d / "e.wav", d / "ya"), ("normal", d / "e.wav", d / "ya"), ("fuerte", d / "e.wav", d / "ya", 4), ("leer", d / "s.petal", d / "ya"), ("leer", d / "roto", d / "ya"),
+    casos = [(d / "e.wav", d / "ya"), ("normal", d / "e.wav", d / "ya"), ("fuerte", d / "e.wav", d / "ya", 4), ("compacto", d / "e.wav", d / "ya", 4), ("leer", d / "s.petal", d / "ya"), ("leer", d / "roto", d / "ya"),
              (d / "e.wav", d / "e.wav"), ("leer", d / "s.petal", d / "s.petal")]
     for c in casos:
         n += 1
@@ -169,7 +173,7 @@ def programa(b, tmp):
         if r.returncode != 1 or "ya existe" not in texto(r) or (d / "ya").read_bytes() != b"no tocar" or (d / "e.wav").read_bytes() != entero or (d / "s.petal").read_bytes() != bueno:
             falla(f"pisó el destino o no avisó: {c} {texto(r)}")
     for c in [("leer", d / "roto", d / "nada"), (d / "no_hay.wav", d / "nada"), ("leer", d / "no_hay", d / "nada"), (d, d / "nada"), ("leer", d, d / "nada"), ("comprobar", d / "roto"), ("info", d / "roto"),
-              ("comprobar", d), ("info", d / "no_hay"), ("normal", d / "e.wav", d / "nada", 0), ("normal", d / "e.wav", d / "nada", 33), ("normal", d / "e.wav", d / "nada", "2x"),
+              ("comprobar", d), ("info", d / "no_hay"), ("normal", d / "e.wav", d / "nada", 0), ("normal", d / "e.wav", d / "nada", 33), ("normal", d / "e.wav", d / "nada", "2x"), ("inventado", d / "e.wav", d / "nada"),
               (d / "e.wav", d / "no" / "hay"), ("etiquetar", d / "roto", "TITLE=x"), ("etiquetar", d / "e.wav"), ("etiquetar", d / "s.petal", "title=x"), ("etiquetar", d / "s.petal", "COVER=@" + str(d / "no_hay"))]:
         n += 1
         r = correr(j, *c)
@@ -195,7 +199,7 @@ def programa(b, tmp):
     correr(j, "etiquetar", d / "s.petal")
     if (d / "s.petal").read_bytes() != bueno:
         falla("quitar las etiquetas no deja el archivo original")
-    print(f"  programa: {n + 4} casos")
+    print(f"  programa, {perfil}: {n + 4} casos")
     shutil.rmtree(d)
 
 
@@ -250,7 +254,7 @@ def ensayar(b, c, tmp, semilla, procesos, casos=0, segundos=0, limite_mib=1024, 
 
 
 # ---------------------------------------------------------------- rutas de compilación
-def rutas(base, tmp):
+def rutas(base, tmp, cuales):
     mac, x86 = platform.system() == "Darwin", platform.machine() in ("x86_64", "AMD64")
     clang = b"clang" in correr(os.environ.get("CXX", "c++"), "--version").stdout
     sin = "-fno-vectorize -fno-slp-vectorize" if clang else "-fno-tree-vectorize -fno-tree-slp-vectorize"
@@ -264,6 +268,8 @@ def rutas(base, tmp):
     elif x86:
         lista["x86"] = ("-march=x86-64", niveles)
     for nombre, (extra, modos) in lista.items():
+        if cuales not in ("todas", nombre):
+            continue
         b = base / f"ruta_{nombre}"
         with Etapa(f"compilar la ruta {nombre}"):
             r = correr("make", "--no-print-directory", f"-j{NUCLEOS}", f"B={b}", f"EXTRA={extra}", "binarios-de-prueba", limite=1800)
@@ -279,7 +285,7 @@ def rutas(base, tmp):
             with Etapa(f"daño, {nombre} {m}"):
                 ensayar(b, corpus(base, tmp), tmp, 500, NUCLEOS, casos=400, guardar=base / "fallas", entorno=e)
     gmalloc = Path("/usr/lib/libgmalloc.dylib")
-    if mac:
+    if mac and cuales != "x86":
         with Etapa("daño con libgmalloc: una página prohibida después de cada bloque de memoria"):
             ensayar(base, corpus(base, tmp), tmp, 900, NUCLEOS, casos=60, limite_mib=1 << 20, entorno={"DYLD_INSERT_LIBRARIES": str(gmalloc), "MallocStackLogging": "0"})
 
@@ -287,7 +293,7 @@ def rutas(base, tmp):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("construido", type=Path)
-    p.add_argument("--rutas", action="store_true")
+    p.add_argument("--rutas", nargs="?", const="todas", choices=["todas", "escalar", "x86"])
     p.add_argument("--fuzz", type=float, default=0)
     p.add_argument("--semilla", type=int, default=1)
     a = p.parse_args()
@@ -299,7 +305,7 @@ def main():
         if a.rutas:
             if not (b / "prueba_danio").exists():
                 correr("make", f"-j{NUCLEOS}", f"B={a.construido}", "binarios-de-prueba", limite=1800)
-            rutas(b, tmp)
+            rutas(b, tmp, a.rutas)
         elif a.fuzz:
             with Etapa(f"daño al azar durante {a.fuzz:.0f} s"):
                 ensayar(c, corpus(b, tmp), tmp, a.semilla, NUCLEOS, segundos=a.fuzz, limite_mib=1 << 20)
@@ -308,10 +314,8 @@ def main():
                 huellas(b, tmp)
             with Etapa("biblioteca: ida y vuelta, acceso aleatorio, hilos y etiquetas"):
                 biblioteca(b, tmp)
-            with Etapa("programa: WAV, destinos y etiquetas"):
-                programa(b, tmp)
-            with Etapa("programa, compilación cuidadosa"):
-                programa(c, tmp)
+            with Etapa("programa: WAV, destinos y etiquetas; las dos compilaciones y los dos formatos"), ThreadPoolExecutor(4) as e:
+                list(e.map(lambda q: programa(q[0], tmp, q[1]), [(x, p) for x in (b, c) for p in ("normal", "compacto")]))
             with Etapa("daño sistemático"):
                 sistematico(b, corpus(b, tmp), tmp)
             with Etapa("daño al azar"):

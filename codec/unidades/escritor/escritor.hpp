@@ -1,14 +1,8 @@
-// Escritor de unidades de 45_unidades_chicas. Una unidad por vez, sin memoria pedida al sistema.
+// Escritor de unidades. Una unidad por vez, sin memoria pedida al sistema.
 #pragma once
 #include "base.hpp"
 #include <array>
 #include <utility>
-#ifdef METRO
-#include "metro.hpp"
-#define ETAPA(i,n) Et et_(i,n);
-#else
-#define ETAPA(i,n)
-#endif
 namespace es{
 constexpr U MARCA=0x754a;constexpr D L0=D(1)<<31;
 enum{CORTA=1,LITERAL=2,VACIA=4,REVES=8,CRUCE_CORTO=64,UNO=128};
@@ -44,8 +38,7 @@ inline bool subir(I* a,int k,I c){
     for(int i=0;i<(k+1)/2;i++){const I u=a[i],v=a[k-1-i];const L x=L(u)-((L(c)*v+(1<<(Q-1)))>>Q),y=L(v)-((L(c)*u+(1<<(Q-1)))>>Q);if(x!=I(x)||y!=I(y))return false;a[i]=I(x);a[k-1-i]=I(y);}
     a[k]=c;return true;}
 // Reflexiones por covarianza con puntas corregidas; la reflexión ya redondeada sigue en la cuenta.
-APARTE void ajustar(const double* zi,const double* zf,int n,int m,const double* Re,double lambda,double piso,bool frio,Pred& p){ETAPA(1,"ajuste")
-    p.n=0;p.bits=LG.cn[0];p.frio=0;m=std::min(m,n/8);
+APARTE void ajustar(const double* zi,const double* zf,int n,int m,const double* Re,double lambda,double piso,bool frio,Pred& p){p.n=0;p.bits=LG.cn[0];p.frio=0;m=std::min(m,n/8);
     alignas(16) double D0[K+8],E0[K+8],a[K+8],g[K+8],R[K+8];for(int j=0;j<=m;j++)R[j]=Re[j];
     const double med=.5*n;piso*=n;double u=R[0],w=R[0]+(m?zi[1]*zi[1]-zf[1]*zf[1]:0);const double base=lg2(1./n);
     double mejor=med*(lg2(u+piso)+base);p.puntos=mejor;if(m<4||R[0]<1)return;
@@ -100,23 +93,18 @@ struct Escritor{
     Canal c[2];I u_[NM+2*MARGEN],v_[NM+2*MARGEN];U cur[NV][4];Tablas T;Bits sue;
     alignas(64) U z[2*NM];D suma[2*NM/32];alignas(16) B par[NM+16];Tramo tr[2*NM/32+1];int nt=0;
     static constexpr int CAP=6*NM+4096;U sal[CAP];
+    // Memoria de trabajo de cada función. Va acá, y no en variables estáticas, para poder comprimir varias obras a la vez.
+    struct Mesa{alignas(64) Pred P[8],p[8];alignas(64) Y x[2][NM+2*MARGEN];alignas(64) I a[NM+2*MARGEN],b[NM];int previo[2*NM/32+1][8*23+1],est[2*NM/32],mejor[2*NM/32+1],de[2*NM/32+1],que[2*NM/32+1];alignas(16) B w2[NM];B guarda[4*CAP];Canal o;}mesa;
     int taps=0,cdes=0,cq[17],rev=0;bool ccorto=false;
-#ifdef LAB
-    int n_entra=0,n_falla=0,n_uno=0,n_quie=0;
-#endif
     void abrir(){T.armar();}
     // ---- Filtros de un canal ----
     // e: error medio por ventana, en 1/16. Los pesos quedan enteros y el mayor valor posible en 8191; devuelve la escala
-    double pesar(Canal& k,int n,const U* e){ETAPA(2,"pesar")
-        const int b=n/VEN;F g[NV+2];I* w=k.w;for(int j=0;j<b;j++)g[j+1]=1.f/F(e[j]+8);g[0]=g[1];g[b+1]=g[b];
+    double pesar(Canal& k,int n,const U* e){const int b=n/VEN;F g[NV+2];I* w=k.w;for(int j=0;j<b;j++)g[j+1]=1.f/F(e[j]+8);g[0]=g[1];g[b+1]=g[b];
         F t=0;for(int j=0;j<b+2;j++)t=std::max(t,g[j]);const int sube=k.sube=30-std::bit_width(k.mx);// x·2^sube < 2^30
         const F q=33000000.f/t;for(int j=0;j<b+2;j++)w[j]=I(g[j]*q);// peso < 2^25, así z < 2^24
         // el corrimiento se supone por la unidad anterior; si no entra o sobra más que la holgura, se repite
         if(pf.ancho){k.sy=0;ponderar<true>(k.x,n,w,sube,0,k.y(),k.dz_+MARGEN,k.en);}
         else for(k.sy=k.pista;;){
-#ifdef LAB
-            n_uno++;
-#endif
             const U h=ponderar<false>(k.x,n,w,sube,k.sy,k.y(),nullptr,k.en);const int j=std::max(0,int(std::bit_width(h))-13);k.pista=j?j+pf.holgura/2:0;if(j<=k.sy&&k.sy<=j+pf.holgura)break;k.sy=k.pista;}
         return double(q)*double(1u<<sube)*0x1p-35;}
     struct Sumas{int niv=0,s0=0,orden=0,hasta=0;double R[8][K+8],zp[9][K+8],piso=0;}su_[2];// zp[h]: z hacia atrás desde el borde h·H; zp[8]: desde s0
@@ -127,7 +115,7 @@ struct Escritor{
         const int H=n>>niv,s0=std::min((orden+7)&~7,(n/8)&~7);S.niv=niv;S.s0=s0;S.orden=orden;S.hasta=n;
         const int bor=1<<niv;for(int h=1;h<=bor;h++)for(int j=0;j<=orden+1;j++)zp[h][j]=pesada(k.x,k.w,k.sube,h*H-j);double e0=0;{for(int j=0;j<=orden+1;j++)zp[8][j]=pesada(k.x,k.w,k.sube,s0-j);for(int i=0;i<s0;i++){const double q=pesada(k.x,k.w,k.sube,i);e0+=q*q;}}
         const double u=double(D(1)<<(2*k.sy));
-        for(int h=0;h<1<<niv;h++){ETAPA(3,"correlar")const int a=h?h*H:s0,e=(h+1)*H,m=h?orden:std::min(orden,s0);L Y[K+8];if(pf.ancho)correlar32(k.dz_+MARGEN,a,e,(m+3)&~3,Y);else correlar(k.y(),k.y(),a,e,(m+3)&~3,Y);
+        for(int h=0;h<1<<niv;h++){const int a=h?h*H:s0,e=(h+1)*H,m=h?orden:std::min(orden,s0);L Y[K+8];if(pf.ancho)correlar32(k.dz_+MARGEN,a,e,(m+3)&~3,Y);else correlar(k.y(),k.y(),a,e,(m+3)&~3,Y);
             double* r=R[(1<<niv)+h];std::fill_n(r,K+8,0.);D s=0;for(int i=h*H/64;i<e/64;i++)s+=k.en[i];const double* za=h?zp[h]:zp[8];const double* zb=zp[h+1];r[0]=double(s)-(h?0:e0);const double p=za[1],q=zb[1];double c0=p*p-q*q;r[1]=r[0]+.5*(c0-(double(Y[0])-(pf.ancho?0:pf.resta*(e-a)*(1./12)))*u);
             for(int j=1;j<m;j++){const double c1=p*za[1+j]-q*zb[1+j];r[j+1]=2*r[j]-r[j-1]-double(Y[j])*u+c1-c0;c0=c1;}}
         for(int i=(1<<niv)-1;i>=1;i--)for(int j=0;j<=orden;j++)R[i][j]=R[2*i][j]+R[2*i+1][j];
@@ -137,7 +125,7 @@ struct Escritor{
         for(int j=0;j<=orden+1;j++){S.zp[8][j]=s0>=j?x[s0-j]:0;S.zp[1][j]=n>=j?x[n-j]:0;}
         std::fill_n(S.R[1],K+8,0.);for(int j=0;j<=m;j++){double a=0,b=0;int i=s0;for(;i+2<=n;i+=2){a+=double(x[i])*x[i-j];b+=double(x[i+1])*x[i+1-j];}if(i<n)a+=double(x[i])*x[i-j];S.R[1][j]=a+b;}
         S.piso=1./12;S.hasta=n;}
-    void elegir(Canal& k,Sumas& S,int n,double lambda){auto& R=S.R;auto& zp=S.zp;static Pred P[8];const int niv=S.niv,s0=S.s0,orden=S.orden,H=n>>niv;const double piso=S.piso;
+    void elegir(Canal& k,Sumas& S,int n,double lambda){auto& R=S.R;auto& zp=S.zp;auto& P=mesa.P;const int niv=S.niv,s0=S.s0,orden=S.orden,H=n>>niv;const double piso=S.piso;
         auto nodo=[&](int i,int o,int m){const int s=o?0:s0;ajustar(o?zp[o/H]:zp[8],zp[(o+m)/H],(niv?m:S.hasta)-s,o?orden:std::min(orden,s0),R[i],lambda,piso,!o,P[i]);};
         nodo(1,0,n);k.nh=0;k.puntos=0;
         auto rec=[&](auto&& f,int i,int o,int m,int l)->void{
@@ -151,8 +139,7 @@ struct Escritor{
     // La cuenta corta pide que toda suma S=pred·2^qc entre en 32 bits con signo. Con |S|<=c<2^32 alcanza una prueba después de hacerla:
     // si S se hubiera pasado, la suma leída sería S±2^32, de módulo mayor que 2^32-c; pero lo leído es x-r y no pasa de A=(mx+rmax+1)·2^qc.
     // Si no, alcanza con que la primera suma sea chica y cada una cambie menos de 2^32-2A: para pasarse habría que saltar por encima de ese hueco.
-    void residuo(Canal& k,int n,U* zz=nullptr,D* ss=nullptr){ETAPA(4,"residuo")
-        const I* x=k.x;for(int h=0;h<k.nh;h++)armar(k.h[h]);k.qc=0;D co=0;bool probado=false,paso=false;constexpr D DOS=D(1)<<32;
+    void residuo(Canal& k,int n,U* zz=nullptr,D* ss=nullptr){const I* x=k.x;for(int h=0;h<k.nh;h++)armar(k.h[h]);k.qc=0;D co=0;bool probado=false,paso=false;constexpr D DOS=D(1)<<32;
         const Pred& p=k.h[0];int g=0;for(int i=p.n-1;i>=0;i--){g+=GANANCIA[std::abs(p.q[i])];k.extra[i]=std::min(24,(g+128)>>8);}
         I a[K]{};for(int i=0;i<p.n;i++){L s=1<<(Q-1);for(int j=0;j<i;j++)s+=L(a[j])*x[i-1-j];k.r[i]=I(U(x[i])-U(s>>Q));subir(a,i,reflexion(p.q[i]));}
         auto todas=[&](int t,auto f){co=0;for(int h=0;h<k.nh;h++){acortar(k.h[h],t);co=std::max(co,f(k.h[h]));}co+=D(1)<<t;return co+(D(2)*k.mx<<t)<DOS;};
@@ -163,9 +150,6 @@ struct Escritor{
             if(!k.qc){U d1,d2;quiebres(x,n,d1,d2);
                 for(int t=qc;t>=qc-pf.cede&&!k.qc;t--)if(todas(t,[&](const Pred& f){return cota_fina(f,k.mx,d1,d2);}))k.qc=t;else if(todas(t,[&](const Pred& f){return cota_paso(f,d1,d2)+(D(k.mx)<<t);})&&primeras()){k.qc=t;paso=true;}
                 if(!k.qc){probado=true;if(exacta(qc))k.qc=qc;}
-#ifdef LAB
-                n_quie++;n_entra+=probado;n_falla+=!k.qc;
-#endif
             }}}
         aplicar(k,n,zz,ss);
         if(k.qc&&!probado&&co>=(D(1)<<31)-DOS/65536){D m=0;if(k.hecho){for(int i=1;i<n/32;i++)m=std::max(m,ss[i]);m=m/2+1;for(int i=p.n;i<32;i++)m=std::max(m,D(std::abs(L(k.r[i]))));}else for(int i=p.n;i<n;i++)m=std::max(m,D(std::abs(L(k.r[i]))));
@@ -182,8 +166,7 @@ struct Escritor{
     static I desz(U z){return I(z>>1)^-I(z&1);}
     int costo(const Canal& k,int h,int n,int nn){(void)n;return nivel(k,h,nn)+8*(k.fijo?LG.cn[0]+16*(2+25*k.fijo):[&]{int b=0;for(int i=0;i<k.nh;i++)b+=k.h[i].bits+16*k.h[i].frio;return b;}());}
     // ---- Cruce: un canal explica parte del residuo del otro ----
-    void cruzar(int nn){ETAPA(12,"cruce")
-        const int desde=std::max({c[0].h[0].n,c[1].h[0].n,c[0].fijo,c[1].fijo}),maxt=std::min(pf.cruce,(libres-1)|1),m=maxt/2,nv=nn/VEN;const double lam=pf.lambda*nn/4096.;F g[NV];static Y x_[2][NM+2*MARGEN];Y* x[2]={x_[0]+MARGEN,x_[1]+MARGEN};
+    void cruzar(int nn){const int desde=std::max({c[0].h[0].n,c[1].h[0].n,c[0].fijo,c[1].fijo}),maxt=std::min(pf.cruce,(libres-1)|1),m=maxt/2,nv=nn/VEN;const double lam=pf.lambda*nn/4096.;F g[NV];auto& x_=mesa.x;Y* x[2]={x_[0]+MARGEN,x_[1]+MARGEN};
         for(int j=0;j<nv;j++){D s[2]={2*VEN/4,2*VEN/4};for(int h=0;h<2;h++)for(int i=0;i<VEN;i++)s[h]+=D(std::abs(c[h].r[VEN*j+i]));g[j]=F(400*VEN)/__builtin_sqrtf(F(s[0])*F(s[1]));}
         const int d8=(desde+m+7)&~7;if(maxt<1||nn-d8<256)return;for(int h=0;h<2;h++){std::memset(x[h]+nn,0,sizeof(Y)*MARGEN);emparejar(c[h].r,0,nn,g,x[h]);}
         L t[24],q[24];const int lg=(maxt+3)&~3,fin=nn-8;correlar(x[1],x[0]+m,d8,fin,lg,t);// t[j]=suma r1[i]·r0[i+m-j]
@@ -201,7 +184,7 @@ struct Escritor{
             int d=8;while(d&&pico*(1<<d)>127)d--;gm[s]=mejor;nt_[s]=gana;des_[s]=d;meta_[s]=9;
             for(int i=0;i<gana;i++){const double y=std::clamp(be[i]*(1<<d),-32000.,32000.);const int q=int(y<0?y-.5:y+.5);cq_[s][gana/2+lag[i]]=q;meta_[s]+=i<1?8:1+2*(std::bit_width(1+zig(q))-1);}}
         const int s=gm[1]>gm[0];if(!nt_[s])return;
-        static I a_[NM+2*MARGEN],b[NM];I* a=a_+MARGEN;std::memcpy(a,c[s].r,4*nn);std::memset(a+nn,0,4*MARGEN);std::memcpy(b,c[1-s].r,4*nn);
+        auto& a_=mesa.a;auto& b=mesa.b;I* a=a_+MARGEN;std::memcpy(a,c[s].r,4*nn);std::memset(a+nn,0,4*MARGEN);std::memcpy(b,c[1-s].r,4*nn);
         D su=0;U mx=alturas(a,nn);for(int i=0;i<nt_[s];i++)su+=D(std::abs(cq_[s][i]));const bool co=su*mx+(D(1)<<des_[s])<(D(1)<<31);
         const int real=std::max({c[0].h[0].n,c[1].h[0].n,c[0].fijo,c[1].fijo});
         switch(nt_[s]){
@@ -213,8 +196,7 @@ struct Escritor{
         if(cuenta(c[1-s].r)-cuenta(b)-meta_[s]-lam*nt_[s]<=0)return;
         std::memcpy(c[1-s].r,b,4*nn);taps=nt_[s];cdes=des_[s];std::copy_n(cq_[s],taps,cq);rev=s;ccorto=co;}
     // ---- Cortes por programación dinámica, con todos los códigos ----
-    void planear_fino(int total){ETAPA(5,"planear fino")
-        const int b=total/32;static int P[2*NM/32+1][8*23+1];static int est[2*NM/32];int g0=99,g1=0;
+    void planear_fino(int total){const int b=total/32;auto& P=mesa.previo;auto& est=mesa.est;int g0=99,g1=0;
         for(int j=0;j<b;j++){const D s=suma[j];int e=-1;if(s){const D w=s*274+(D(92)<<5);const int q=std::bit_width(w)-1;e=std::clamp(4*(q-13)+int((w>>(q-2))&3)-2,0,91)>>2;g0=std::min(g0,e);g1=std::max(g1,e);}est[j]=e;}
         if(g0>g1)g0=g1=0;g0=std::max(0,g0-1);g1=std::min(22,g1+2);const int ng=g1-g0+1,nc=8*ng+1;std::fill_n(P[0],nc,0);
         for(int j=0;j<b;j++){const int* a=P[j];int* c=P[j+1];const int e=est[j];
@@ -228,7 +210,7 @@ struct Escritor{
                 if(g==d)for(int f=g0;f<d;f++)for(int l=0;l<8;l++)c[8*(f-g0)+l]=a[8*(f-g0)+l]+v[l]+4000*(d-f);
                 if(g==h)for(int f=h+1;f<=g1;f++)for(int l=0;l<8;l++)c[8*(f-g0)+l]=a[8*(f-g0)+l]+v[l]+16*32*(f-h);}
             c[nc-1]=a[nc-1]+(1<<20);}
-        int tmp[8*23+1],del[8*23+1]{},cod[8*23+1];static int best[2*NM/32+1],de[2*NM/32+1],que[2*NM/32+1];std::fill_n(best,b+1,1<<30);best[0]=8*16;que[0]=-1;
+        int tmp[8*23+1],del[8*23+1]{},cod[8*23+1];auto& best=mesa.mejor;auto& de=mesa.de;auto& que=mesa.que;std::fill_n(best,b+1,1<<30);best[0]=8*16;que[0]=-1;
         for(int c=0;c<nc-1;c++)cod[c]=8+4*(g0+(c>>3))+(c&3)+((c&4)<<5);cod[nc-1]=126;
         for(int j=0;j<b;j++){const int ant=que[j];if(ant>=0)for(int c=0;c<nc;c++)del[c]=LG.del[B(cod[c]-cod[ant])];const int* p0=P[j];
             for(int h=0;h<6&&j+(1<<h)<=b;h++){const int q=j+(1<<h),base=best[j]+LG.largo[h+1];const int* p1=P[q];int m=1<<30;
@@ -238,8 +220,7 @@ struct Escritor{
         std::reverse(tr,tr+nt);const U* p=z;B* w=par;for(int i=0;i<nt;i++){if(tr[i].esc!=126)for(int j=0;j<tr[i].largo;j+=32)parejas(p+j,tr[i].k,w+j/2);p+=tr[i].largo;w+=tr[i].largo/2;}}
     // ---- Tramos: árbol de sumas para los cortes, después una pasada exacta por tramo ----
     ENLINEA int modelo(int n,D s){return s?n*(lgq(s*256/U(n)+pf.c0)-lgq(U(pf.c0))):0;}// bits·256, salvo un término parejo
-    void planear(int total){ETAPA(5,"planear")
-        nt=0;const int b=total/32,lado=pf.lado*16;
+    void planear(int total){nt=0;const int b=total/32,lado=pf.lado*16;
         for(int o=0;o<b;){int t=32;while(t>b-o||o%t)t/=2;
             // de abajo hacia arriba en una raíz de t bloques
             int c[64];D s[64];B corte[64];for(int i=0;i<t;i++){s[t+i]=suma[o+i];c[t+i]=modelo(32,s[t+i])+lado;corte[t+i]=0;}
@@ -261,7 +242,7 @@ struct Escritor{
             else{medir(g,2,w);cods(g);elegir(g,16*g*n);}
             // si ganó un código de la punta, puede convenir el corrimiento de al lado
             if(pf.vecino&&g){const int v=cual==8+4*g+3||cual==8+4*g+1+128?g-1:cual==14+4*g||cual==12+4*g+128?g+1:-1;
-                if(v>0&&v<=22){const int antes=k;alignas(16) static B w2[NM];medir(v,2,w2);cods(v);elegir(v,16*v*n);if(k!=antes)std::memcpy(w,w2,n/2);}}
+                if(v>0&&v<=22){const int antes=k;auto& w2=mesa.w2;medir(v,2,w2);cods(v);elegir(v,16*v*n);if(k!=antes)std::memcpy(w,w2,n/2);}}
             t.esc=B(cual);t.k=B(k);ant=cual;p+=n;w+=n/2;}
     }
     D suma_t[2*NM/32+1];
@@ -279,8 +260,7 @@ struct Escritor{
         else for(int i=0;i<q;i+=2){p-=2;y--;S_(a,0)}
         #undef S_
         x[0]=a;x[1]=b;x[2]=c;x[3]=d;return w;}
-    template<int NE> U* cifrar(int nn,U* fin){ETAPA(6,"cifrar")
-        const int total=2*nn;U* w=fin;D x[4]={};for(int j=0;j<NE;j++)x[j]=L0|sue.tomar(31*j,31);
+    template<int NE> U* cifrar(int nn,U* fin){const int total=2*nn;U* w=fin;D x[4]={};for(int j=0;j<NE;j++)x[j]=L0|sue.tomar(31*j,31);
         const int cola=sue.t-31*NE;if(cola>0){const int q=(cola+31)/32;w-=q;for(int i=0;i<q;i++)w[i]=sue.tomar(31*NE+32*i,32);}
         static constexpr auto fn=[]<int... C>(std::integer_sequence<int,C...>){return std::array<U*(*)(const Tabla*,const U*,const B*,int,int,U*,D*),10>{trozo<NE,C>...};}(std::make_integer_sequence<int,10>{});
         static constexpr auto fc=[]<int... C>(std::integer_sequence<int,C...>){return std::array<void(*)(const U*,int,U*),13>{crudos<10+C>...};}(std::make_integer_sequence<int,13>{});
@@ -297,20 +277,19 @@ struct Escritor{
         for(int j=NE-1;j>=0;j--){*--w=U(x[j]>>32);*--w=U(x[j]);}
         return w;}
     const B* cerrar(U* w,U* fin,int n,U numero,int modo,size_t& largo){
-ETAPA(7,"cerrar, CRC")        if(n!=N){*--w=n;modo|=CORTA;}w-=3;const U tot=U(fin-w);w[0]=MARCA|tot<<16;w[1]=numero|U(modo)<<24;U c=crc((B*)w,8);w[2]=crc((B*)(w+3),4*size_t(tot)-12,c);largo=4*size_t(tot);return (B*)w;}
+if(n!=N){*--w=n;modo|=CORTA;}w-=3;const U tot=U(fin-w);w[0]=MARCA|tot<<16;w[1]=numero|U(modo)<<24;U c=crc((B*)w,8);w[2]=crc((B*)(w+3),4*size_t(tot)-12,c);largo=4*size_t(tot);return (B*)w;}
     const B* simple(int modo,const B* q,size_t bytes,int n,U numero,size_t& largo){U* fin=sal+CAP;U* w=fin-(bytes+3)/4;if(bytes){fin[-1]=0;std::memcpy(w,q,bytes);}return cerrar(w,fin,n,numero,modo,largo);}
     // La última unidad, si es corta, se prueba de varias formas: es una sola por archivo
     const B* unidad(const B* q,int n,U numero,size_t& largo){const B* b=una(q,n,numero,largo);if(n>=N||n<9)return b;
-        static B guarda[4*CAP];const Perfil antes=pf;std::memcpy(guarda,b,largo);
+        auto& guarda=mesa.guarda;const Perfil antes=pf;std::memcpy(guarda,b,largo);
         const int veces=std::min(24,(antes.fino?24000:6000)/n);// gasto acotado: cerca de 4 millones de instrucciones
         for(int i=0;i<veces;i++){static constexpr int O[6]={16,32,8,24,4,12};pf=antes;pf.orden=O[i%6];pf.previo=0;pf.fino=antes.fino||n<=512;pf.mira=1;pf.cruce=i%12>=6?17:0;pf.doble=i<12;pf.ancho=true;size_t l;b=una(q,n,numero,l);if(l<largo){largo=l;std::memcpy(guarda,b,l);}}
         pf=antes;return guarda;}
-    const B* una(const B* q,int n,U numero,size_t& largo){ETAPA(8,"unidad, abrir y copiar")
-        const int paso=bits/4,nn=(n+VEN-1)/VEN*VEN,nv=nn/VEN;I* u=u_+MARGEN;I* v=v_+MARGEN;
+    const B* una(const B* q,int n,U numero,size_t& largo){const int paso=bits/4,nn=(n+VEN-1)/VEN*VEN,nv=nn/VEN;I* u=u_+MARGEN;I* v=v_+MARGEN;
         bits==16?abrir16(q,n,u,v):abrir24(q,n,u,v);
         for(int i=n;i<nn;i++){u[i]=u[n-1];v[i]=v[n-1];}
         const int baja=bits==16?0:4;
-        {ETAPA(11,"curvatura")const int mu=pf.mira;if(mu==4)curvatura<4>(u,v,nn,cur,0);else if(mu==2)curvatura<2>(u,v,nn,cur,0);else curvatura<1>(u,v,nn,cur,baja);}
+        {const int mu=pf.mira;if(mu==4)curvatura<4>(u,v,nn,cur,0);else if(mu==2)curvatura<2>(u,v,nn,cur,0);else curvatura<1>(u,v,nn,cur,baja);}
         const int aj=pf.mira==4?1:pf.mira==2?2:3-baja;for(int j=0;j<nv;j++)for(int e=0;e<4;e++)cur[j][e]=aj>=0?cur[j][e]>>aj:cur[j][e]<<-aj;// a dieciseisavos por muestra
         {const L d=L(u[0]),e=L(v[0]),d1=L(u[1])-2*d,e1=L(v[1])-2*e;auto ab=[](L x){return D(x<0?-x:x);};// las dos primeras ven el salto desde cero
             const L s[4]={L(ab(d)+ab(d1)),L(ab(e)+ab(e1)),L(ab((d+e)>>1)+ab((d1+e1)>>1)),L(ab(d-e)+ab(d1-e1))};for(int h=0;h<4;h++)cur[0][h]=U(std::max<L>(0,L(cur[0][h])-((s[h]*pf.mira)>>3)-1));}
@@ -322,7 +301,7 @@ ETAPA(7,"cerrar, CRC")        if(n!=N){*--w=n;modo|=CORTA;}w-=3;const U tot=U(fi
         static constexpr int P[4][2]={{0,1},{2,3},{0,3},{3,1}};int base=0;for(int e=1;e<4;e++)if(niv[P[e][0]]+niv[P[e][1]]<niv[P[base][0]]+niv[P[base][1]])base=e;
         taps=0;rev=0;no=0;sue.nuevo();
         for(int h=0;h<2;h++){Canal& k=c[h];const int s=P[base][h];I* x=k.x_+MARGEN;k.fijo=0;k.x=s==0?u:s==1?v:x;if(s==2)centro(u,v,nn,x);else if(s==3)diferencia(u,v,nn,x);
-            {ETAPA(10,"alturas")k.mx=alturas(k.x,nn);}k.des=k.mx?std::countr_zero(k.mx):0;U e[NV];for(int j=0;j<nv;j++)e[j]=cur[j][s];U e0[NV];
+            {k.mx=alturas(k.x,nn);}k.des=k.mx?std::countr_zero(k.mx):0;U e[NV];for(int j=0;j<nv;j++)e[j]=cur[j][s];U e0[NV];
             if(k.des){for(int i=0;i<nn;i++)x[i]=k.x[i]>>k.des;k.x=x;k.mx>>=k.des;for(int j=0;j<nv;j++)e[j]>>=k.des;}
             std::copy_n(e,nv,e0);double esc=pesar(k,nn,e);
             if(pf.previo){sumar(k,su_[h],nn,pf.previo,0,esc);elegir(k,su_[h],nn,0);residuo(k,nn);const int p0=k.h[0].n;for(int i=0;i<p0;i++)k.r[i]>>=k.extra[i];
@@ -334,21 +313,18 @@ ETAPA(7,"cerrar, CRC")        if(n!=N){*--w=n;modo|=CORTA;}w-=3;const U tot=U(fi
         for(int h=0;h<2;h++){Canal& k=c[h];const U* e0=ref_[h];
             const bool junto=n==nn&&!pf.cruce;residuo(k,nn,junto?z+h*nn:nullptr,suma+h*nn/32);
             // tono casi puro: el residuo es más de 4096 veces menor que la señal y la precisión de las sumas puede no alcanzar
-            if(!pf.doble&&nivel(k,h,nn)<nn*(lgq(k.mx+1)-9*256)){const int antes=costo(k,h,n,nn);static Pred p[8];int l[8];std::copy_n(k.h,k.nh,p);std::copy_n(k.largo,k.nh,l);const int nh=k.nh;
+            if(!pf.doble&&nivel(k,h,nn)<nn*(lgq(k.mx+1)-9*256)){const int antes=costo(k,h,n,nn);auto& p=mesa.p;int l[8];std::copy_n(k.h,k.nh,p);std::copy_n(k.largo,k.nh,l);const int nh=k.nh;
                 sumar_doble(k,su_[h],nn,pf.orden);elegir(k,su_[h],nn,pf.lambda);residuo(k,nn,junto?z+h*nn:nullptr,suma+h*nn/32);
                 if(costo(k,h,n,nn)>antes||tomas()>cabe){k.nh=nh;std::copy_n(p,nh,k.h);std::copy_n(l,nh,k.largo);residuo(k,nn,junto?z+h*nn:nullptr,suma+h*nn/32);}}
             // si el filtro apenas mejora a la segunda diferencia, puede ganar un polinomio
-            if(nn>8&&nivel(k,h,nn)+8*(k.h[0].bits+16*k.h[0].frio)>=niv_c(e0,nv)+8*16*50){const int antes=costo(k,h,n,nn);static Canal o;const Pred p=k.h[0];const int nh=k.nh,qc=k.qc,l0=k.largo[0];const bool he=k.hecho;std::memcpy(o.r,k.r,4*nn);polinomio(k,nn);if(costo(k,h,n,nn)>=antes){k.fijo=0;k.h[0]=p;k.nh=nh;k.largo[0]=l0;k.qc=qc;k.hecho=he;std::memcpy(k.r,o.r,4*nn);if(he)residuo(k,nn,z+h*nn,suma+h*nn/32);}}
+            if(nn>8&&nivel(k,h,nn)+8*(k.h[0].bits+16*k.h[0].frio)>=niv_c(e0,nv)+8*16*50){const int antes=costo(k,h,n,nn);auto& o=mesa.o;const Pred p=k.h[0];const int nh=k.nh,qc=k.qc,l0=k.largo[0];const bool he=k.hecho;std::memcpy(o.r,k.r,4*nn);polinomio(k,nn);if(costo(k,h,n,nn)>=antes){k.fijo=0;k.h[0]=p;k.nh=nh;k.largo[0]=l0;k.qc=qc;k.hecho=he;std::memcpy(k.r,o.r,4*nn);if(he)residuo(k,nn,z+h*nn,suma+h*nn/32);}}
             if(n<nn)std::memset(k.r+n,0,4*(nn-n));
             for(int i=0;i<k.h[0].n;i++){k.bajos[i]=U(k.r[i])&((1u<<k.extra[i])-1);k.r[i]>>=k.extra[i];}}
         libres=(cabe-tomas())/nn;// los reintentos pueden haber cambiado los órdenes
         if(pf.cruce)cruzar(nn);
-#ifdef LAB
-        if(n==N)peor_tope=std::max(peor_tope,(tomas()+taps*nn)/(2.*nn));
-#endif
         return terminar(q,n,nn,numero,base,largo);}
     const B* terminar(const B* q,int n,int nn,U numero,int base,size_t& largo){
-ETAPA(9,"terminar, zigzag y sueltos")        for(int h=0;h<2;h++){Canal& k=c[h];
+for(int h=0;h<2;h++){Canal& k=c[h];
             int hj=0;auto nodo=[&](auto&& f,int l,int nv)->void{const Pred& p=k.h[hj];if(l>512&&nv<3){const bool corte=k.largo[hj]<l;sim(corte?0:PARTIR[nv],corte?PARTIR[nv]:4096-PARTIR[nv],12);if(corte){f(f,l/2,nv+1);f(f,l/2,nv+1);return;}}
                 sim(LG_ini.n[p.n],frec_n[p.n],12);for(int i=0;i<p.n;i++){const int s=p.q[i]+QMAX;sim(LG_ini.q[i][s],frec_q[i][s],12);}hj++;};nodo(nodo,nn,0);
             sue.put(k.des!=0,1);if(k.des)sue.put(k.des,5);sue.put(k.qc,4);sue.put(k.fijo!=0,1);if(k.fijo)sue.put(k.fijo-1,2);}

@@ -5,6 +5,12 @@
 #include <cstring>
 #include <bit>
 #include <algorithm>
+#if defined(PETAL_SIN_SIMD)
+#define SIN_SIMD 1
+#endif
+#if !defined(__clang__)
+#define __builtin_unpredictable(x) (x)
+#endif
 #if defined(__aarch64__)&&!defined(SIN_SIMD)
 #include <arm_neon.h>
 #include <arm_acle.h>
@@ -14,8 +20,8 @@
 #define CON_SSE2 1
 #endif
 using I=int32_t;using U=uint32_t;using L=int64_t;using D=uint64_t;using B=uint8_t;using W=uint16_t;using S16=int16_t;using F=float;
-#include "tablas_ta.hpp"
-#include "tablas_q.hpp"
+#include "../lector/tablas_ta.hpp"
+#include "../lector/tablas_q.hpp"
 #include "tablas_fijas.hpp"
 #define DESENROLLAR _Pragma("clang loop unroll(full)")
 #define ENLINEA __attribute__((always_inline)) inline
@@ -35,7 +41,7 @@ ENLINEA int lgq(D x){// log2 en 1/256; x>0
     const int e=63-std::countl_zero(x);const int i=e>=8?int(x>>(e-8)&255):int(x<<(8-e)&255);return e*256+LG.q[i];}
 ENLINEA U zig(I x){return U(x)*2u^(0u-(U(x)>>31));}
 // ---- CRC-32 ----
-#ifdef CON_NEON
+#if defined(CON_NEON)&&defined(__ARM_FEATURE_CRC32)
 inline U crc(const B* p,size_t n,U c=0){c=~c;for(;n>=8;n-=8,p+=8){D v;std::memcpy(&v,p,8);c=__crc32d(c,v);}for(;n;n--)c=__crc32b(c,*p++);return ~c;}
 #else
 struct Crc{U t[6][2048];constexpr Crc():t{}{for(U i=0;i<256;i++){U c=i;for(int k=0;k<8;k++)c=c&1?0xEDB88320u^(c>>1):c>>1;t[0][i]=c;}// t[5]: últimos 9 bits; cada tabla adelanta los que quedan detrás

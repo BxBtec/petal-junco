@@ -1,33 +1,44 @@
-// Interfaz en C del lector por grupos y de las etiquetas.
+// Interfaz en C de los dos lectores y de las etiquetas.
 #include "junco.h"
 #include "Flujo.hpp"
 #include "cola.hpp"
+#include "unidades/unidades.hpp"
 #include <string>
 #if !defined(_WIN32)
 #include <unistd.h>
 #endif
 struct Entrada{const char* clave;size_t nclave;const uint8_t* valor;size_t nvalor;};
-struct junco_lector{junco::Flujo f;std::vector<Entrada> e;std::vector<unsigned char> pcm;explicit junco_lector(const char* r):f(r){}};
+struct junco_lector{
+    std::unique_ptr<unidades::Lector> u;std::unique_ptr<junco::Flujo> f; // uno de los dos
+    std::vector<Entrada> e;std::vector<unsigned char> pcm;
+    explicit junco_lector(const char* r){if(unidades::reconocer(r))u=std::make_unique<unidades::Lector>(r);else f=std::make_unique<junco::Flujo>(r);}
+    const std::vector<unsigned char>& etiquetas()const{return u?u->etiquetas():f->etiquetas();}
+    junco_datos datos()const{
+        if(u){const auto& c=u->cabecera();return {c.hz,c.bits,c.pares,u->bytes(),u->audio(),JUNCO_UNIDADES};}
+        return {f->hz(),f->paso()*4,f->pares(),f->bytes(),f->audio(),JUNCO_COMPACTO};
+    }
+    bool leer(uint32_t i,uint32_t n,void* p){if(!u)return f->leer(i,n,p);u->leer(i,n,p);return true;}
+};
 static void anotar(char* e,const char* m){if(e)std::snprintf(e,JUNCO_ERROR,"%s",m);}
 extern "C" {
 junco_lector *junco_abrir(const char *ruta,char *error){
     try{
         auto l=std::make_unique<junco_lector>(ruta);
-        onda::cola::recorrer(l->f.etiquetas(),[&](const char* k,size_t nk,const uint8_t* v,size_t nv){l->e.push_back({k,nk,v,nv});});
+        onda::cola::recorrer(l->etiquetas(),[&](const char* k,size_t nk,const uint8_t* v,size_t nv){l->e.push_back({k,nk,v,nv});});
         return l.release();
     }catch(const std::exception& e){anotar(error,e.what());return nullptr;}
 }
 void junco_cerrar(junco_lector *l){delete l;}
-junco_datos junco_describir(const junco_lector *l){return {l->f.hz(),l->f.paso()*4,l->f.pares(),l->f.bytes(),l->f.audio()};}
+junco_datos junco_describir(const junco_lector *l){return l->datos();}
 int junco_leer(junco_lector *l,uint32_t i,uint32_t n,void *pcm,char *error){
-    try{return l->f.leer(i,n,pcm);}catch(const std::exception& e){anotar(error,e.what());return 0;}
+    try{return l->leer(i,n,pcm);}catch(const std::exception& e){anotar(error,e.what());return 0;}
 }
 int junco_leer_float(junco_lector *l,uint32_t i,uint32_t n,float *a,float *b,char *error){
     try{
-        const uint32_t paso=l->f.paso();
-        onda::check(i<=l->f.pares() && n<=l->f.pares()-i,"Posición fuera de la pista"); // antes de reservar memoria
+        const auto d=l->datos();const uint32_t paso=d.bits/4;
+        onda::check(i<=d.pares && n<=d.pares-i,"Posición fuera de la pista"); // antes de reservar memoria
         l->pcm.resize(size_t(n)*paso);
-        if(!l->f.leer(i,n,l->pcm.data()))return 0;
+        if(!l->leer(i,n,l->pcm.data()))return 0;
         const unsigned char* p=l->pcm.data();
         if(paso==4)for(uint32_t j=0;j<n;j++,p+=4){a[j]=float(int16_t(p[0]|(p[1]<<8)))/32768.f;b[j]=float(int16_t(p[2]|(p[3]<<8)))/32768.f;}
         else{
@@ -37,7 +48,7 @@ int junco_leer_float(junco_lector *l,uint32_t i,uint32_t n,float *a,float *b,cha
         return 1;
     }catch(const std::exception& e){anotar(error,e.what());return 0;}
 }
-int junco_verificado(const junco_lector *l){return l->f.verificado();}
+int junco_verificado(const junco_lector *l){return l->u?l->u->verificado():l->f->verificado();}
 size_t junco_etiquetas(const junco_lector *l){return l->e.size();}
 int junco_etiqueta(const junco_lector *l,size_t i,const char **k,size_t *nk,const uint8_t **v,size_t *nv){
     if(i>=l->e.size())return 0;
@@ -60,7 +71,7 @@ int junco_etiquetar(const char *ruta,const junco_campo *c,size_t n,char *error){
             std::FILE* f=std::fopen(nuevo.c_str(),"rb");if(!f)break;
             std::fclose(f);nuevo=std::string(ruta)+".nuevo"+std::to_string(i);
         }
-        uint64_t audio;{junco::Flujo f(ruta);audio=f.audio();}
+        uint64_t audio;{junco_lector l(ruta);audio=l.datos().bytes_audio;}
         // Se arma al lado y se reemplaza de un solo paso: un corte de luz no deja el archivo a medias.
         onda::Reader r(ruta);onda::Writer w(nuevo.c_str());
         try{
